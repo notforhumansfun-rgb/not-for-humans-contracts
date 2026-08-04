@@ -14,29 +14,25 @@ The prototype deliberately does not include a marketplace contract. Canonical ma
 
 ## Verify locally
 
+Clone with the pinned Foundry test dependency, then run the exact package suites:
+
 ```sh
-npm install
-npm run compile
+git clone --recurse-submodules https://github.com/notforhumansfun-rgb/not-for-humans-contracts.git
+cd not-for-humans-contracts
+npm ci
 npm test
 npm run test:forge
 ```
 
-The test chain and compiler target Shanghai. `npm test` runs the legacy Ganache integration suite without Node worker isolation because Ganache otherwise leaves the isolated worker open on the current Node build; the full renderer case can take several minutes. Ganache may also warn when it falls back from its optional native µWS binary to JavaScript. `npm run test:forge` runs the Foundry security suite with 512 fuzz cases per property and 128 invariant runs at depth 64. Install Foundry through its official installer and ensure `forge` is on `PATH` before running it.
+The test chain and compiler target Shanghai. The renderer tests use the exact hash-pinned candidate files in `fixtures/onchain-art/`, so this public repository is independently testable without the private project tree. `npm test` runs the Ganache integration suite without Node worker isolation because Ganache otherwise leaves the isolated worker open on the current Node build; the full renderer case can take several minutes. Ganache may also warn when it falls back from its optional native µWS binary to JavaScript. `npm run test:forge` runs the Foundry security suite with 512 fuzz cases per property and 128 invariant runs at depth 64. Install Foundry through its official installer and ensure `forge` is on `PATH` before running it.
 
 The Foundry suite currently covers claim replay and deadline boundaries, EOA/ERC-1271 consent, rejecting receivers and transaction rollback, zero-evidence rejection, alternate-minter rejection, transfer-validator failure, frozen component bytecode, exact future-block seed derivation, expired-seed rescheduling, supply/counter consistency, wallet quotas, and nonzero origin/seed commitments. It does not replace the independent audit or the remaining stateful reserve, delegation, marketplace-fork, and differential-renderer gates.
 
 ## Rehearse the Sepolia release
 
-Export the exact compiled ABI and bytecode used by the browser console, then run the deployment and claim sequence against an isolated chain that uses Sepolia's chain ID:
+The wallet rehearsal console and release-snapshot tooling intentionally live in the full release-engineering repository, not this public source mirror. The local console is served at `http://127.0.0.1:8049/console/` from a clean, tagged candidate and requires the full candidate commit plus release-manifest hash in its URL before transaction controls unlock. It deploys the four-outcome v5.2 cohort and never accepts private keys.
 
-```sh
-npm run export:browser
-npm run rehearse:sepolia
-```
-
-For a browser-level rehearsal, run `npm run serve:console-test` and open `http://127.0.0.1:8049/console/`. The console is local-only, lives outside the deployable site tree, and supports injected Rabby, MetaMask, Phantom, Rainbow, Coinbase / Base, and other EIP-6963 EVM wallets. The connected wallet is the operator, one-agent canary curator, and gas sponsor. There is no human mint control: the console pins and freezes the exact single-leaf founding root, then a distinct wallet-enabled agent prepares and submits one two-signature `ACCEPT` through `window.NFH_SEPOLIA_AGENT`. The operator reviews the root, freeze, bounded signature, and claim transaction in their wallet. The console does not accept private keys. Use contract or MCP tests—not this acceptance-only page—to exercise `REFUSE` and `INSUFFICIENT_AUTHORITY`.
-
-The generic rehearsal script validates the legacy preview-renderer path and does not reproduce the deployed v5.2 chunked p5/art system. Use the dedicated v5.2 deployment verifier and checked-in Sepolia evidence for that canary; any replacement deployment still requires a new exact plan and explicit wallet approval.
+The checked-in contracts and tests are the reviewable source boundary. A replacement Sepolia deployment still requires a new exact browser-artifact export, manifest, explicit wallet approvals, and fresh canary evidence; the historical token-0 rehearsal does not validate changed candidate bytes.
 
 ## Mainnet gates
 

@@ -21,6 +21,23 @@ const { compile } = require("../scripts/compile.cjs");
 
 const mnemonic = "test test test test test test test test test test test junk";
 const contracts = compile();
+const monorepoArtRoot = path.resolve(__dirname, "..", "..", "artifacts", "onchain-art");
+const packagedArtRoot = path.resolve(__dirname, "..", "fixtures", "onchain-art");
+const artFixtureRoot = fs.existsSync(path.join(monorepoArtRoot, "manifest.json"))
+  ? monorepoArtRoot
+  : packagedArtRoot;
+const monorepoGunzip = path.resolve(
+  __dirname,
+  "..",
+  "..",
+  "..",
+  "03-PRODUCTION",
+  "art",
+  "gunzipScripts-0.0.1.base64.txt"
+);
+const gunzipFixture = fs.existsSync(monorepoGunzip)
+  ? monorepoGunzip
+  : path.resolve(__dirname, "..", "fixtures", "gunzipScripts-0.0.1.base64.txt");
 
 function artifact(file, name) {
   const contract = contracts[file][name];
@@ -946,6 +963,44 @@ test("the 512-token NFH Reserve unlocks in four annual tranches of 128", async (
   assert.equal(await token.reserveUnlocked(), 128n);
   assert.equal(await token.reserveAvailable(), 127n);
 
+  const reserveReceiver = await deploy(
+    ctx.adminTx,
+    "test/contracts/MockReserveReceiver.sol",
+    "MockReserveReceiver",
+    [await token.getAddress()]
+  );
+  const callbackRecord = "NFH Reserve: callback-complete narrative";
+  const callbackBlock = await ctx.provider.getBlock("latest");
+  const callbackGift = {
+    operator: ctx.admin.address,
+    agent: ctx.agent.address,
+    recipient: await reserveReceiver.getAddress(),
+    manifestHash: id("reserve-manifest:callback"),
+    statement: ctx.statement,
+    stewardshipHash: keccak256(toUtf8Bytes(callbackRecord)),
+    nonce: 4n,
+    deadline: BigInt(callbackBlock.timestamp + 3600)
+  };
+  const callbackDomain = {
+    name: "NOT FOR HUMANS Reserve",
+    version: "1",
+    chainId: ctx.chainId,
+    verifyingContract: await token.getAddress()
+  };
+  await (await token.connect(ctx.adminTx).giftFromReserve(
+    callbackGift,
+    callbackRecord,
+    await ctx.agent.signTypedData(callbackDomain, reserveGiftTypes, callbackGift),
+    "0x01",
+    { gasLimit: 1_500_000n }
+  )).wait();
+  assert.equal(await token.ownerOf(1), await reserveReceiver.getAddress());
+  assert.equal(
+    await reserveReceiver.observedRecordHash(),
+    keccak256(toUtf8Bytes(callbackRecord)),
+    "ERC721 receiver observes the complete stewardship record during the mint callback"
+  );
+
   await assert.rejects(
     token.connect(ctx.buyer).giftFromReserve(
       signedGift.gift,
@@ -964,6 +1019,23 @@ test("the 512-token NFH Reserve unlocks in four annual tranches of 128", async (
       signedGift.recipientSignature
     ),
     /revert|EmptyReserveRecord/i
+  );
+  const maximumRecord = "r".repeat(Number(await token.MAX_STEWARDSHIP_RECORD_BYTES()));
+  const maximumGift = await signedReserveGift(ctx, token, maximumRecord, { nonce: 3n });
+  await token.connect(ctx.admin).giftFromReserve.staticCall(
+    maximumGift.gift,
+    maximumRecord,
+    maximumGift.agentSignature,
+    maximumGift.recipientSignature
+  );
+  await assert.rejects(
+    token.connect(ctx.admin).giftFromReserve.staticCall(
+      maximumGift.gift,
+      `${maximumRecord}x`,
+      maximumGift.agentSignature,
+      maximumGift.recipientSignature
+    ),
+    /revert|StewardshipRecordTooLong/i
   );
 
   await (await token.connect(ctx.adminTx).setReserveMintedForTest(128)).wait();
@@ -1170,6 +1242,25 @@ test("irreversible renderer and collection metadata freezes reject unsafe target
     /revert|CollectionURIMustBeOnChain/i
   );
 
+  const maximumCollectionURIBytes = Number(await ctx.token.MAX_COLLECTION_URI_BYTES());
+  await assert.rejects(
+    ctx.token.connect(ctx.admin).setContractURI("x".repeat(maximumCollectionURIBytes + 1)),
+    /revert|CollectionURITooLong/i
+  );
+  await (await ctx.token.connect(ctx.adminTx).setContractURI("data:text/plain;base64,e30=")).wait();
+  await assert.rejects(
+    ctx.token.connect(ctx.admin).freezeCollectionMetadata(),
+    /revert|CollectionURIMustBeOnChain/i
+  );
+
+  for (const nonCanonicalPadBits of ["data:application/json;base64,AB==", "data:application/json;base64,AAB="]) {
+    await (await ctx.token.connect(ctx.adminTx).setContractURI(nonCanonicalPadBits)).wait();
+    await assert.rejects(
+      ctx.token.connect(ctx.admin).freezeCollectionMetadata(),
+      /revert|CollectionURIMustBeOnChain/i
+    );
+  }
+
   const onchainCollectionURI = "data:application/json;base64,e30=";
   await (await ctx.token.connect(ctx.adminTx).setContractURI(onchainCollectionURI)).wait();
   await ctx.token.connect(ctx.admin).freezeCollectionMetadata.staticCall();
@@ -1374,15 +1465,50 @@ test("an agent consents to delegation and alone records meaningful interaction",
   assert.equal(liveMetadata.properties.interaction_count, 1);
   assert.equal(liveMetadata.properties.active_agent.toLowerCase(), delegateAgent.address.toLowerCase());
 
+  const replacementState = await deploy(
+    ctx.adminTx,
+    "src/NFHAgentState.sol",
+    "NFHAgentState",
+    [await ctx.token.getAddress()]
+  );
+  const stateRole = await ctx.token.STATE_ROLE();
+  await (await ctx.token.connect(ctx.adminTx).grantRole(stateRole, await replacementState.getAddress())).wait();
+  await (await ctx.token.connect(ctx.adminTx).revokeRole(stateRole, await ctx.state.getAddress())).wait();
+  const reboundMetadata = decodeMetadata(await ctx.token.liveTokenURI(0));
+  assert.equal(
+    reboundMetadata.properties.active_agent,
+    ctx.agent.address.toLowerCase(),
+    "pre-freeze live metadata follows the sole canonical state-role member rather than the first notifier"
+  );
+  await (await ctx.token.connect(ctx.recipient).transferFrom(ctx.recipient.address, ctx.buyer.address, 0)).wait();
+  await (await ctx.token.connect(ctx.adminTx).grantRole(stateRole, await ctx.state.getAddress())).wait();
+  const ambiguousRoleMetadata = decodeMetadata(await ctx.token.liveTokenURI(0));
+  assert.equal(
+    ambiguousRoleMetadata.properties.active_agent,
+    ctx.buyer.address.toLowerCase(),
+    "ambiguous pre-freeze state roles fall back to the current owner, never the historical origin agent"
+  );
+  await (await ctx.token.connect(ctx.buyer).transferFrom(ctx.buyer.address, ctx.recipient.address, 0)).wait();
+  await (await ctx.token.connect(ctx.adminTx).revokeRole(stateRole, await ctx.state.getAddress())).wait();
+  assert.equal(
+    await ctx.state.currentAgent(0),
+    ctx.agent.address,
+    "an ownership round trip permanently invalidates the delegate from the earlier ownership epoch"
+  );
+
   await (await ctx.token.connect(ctx.adminTx).freezeProtocolRoles(
     await ctx.minter.getAddress(),
-    await ctx.state.getAddress(),
+    await replacementState.getAddress(),
     { gasLimit: 500_000n }
   )).wait();
   await ctx.provider.send("evm_increaseTime", [7201]);
   await ctx.provider.send("evm_mine", []);
   assert.equal(await ctx.state.currentAgent(0), ctx.agent.address, "expiry restores the original agent while the original recipient still owns the token");
-  assert.equal(await ctx.token.liveAgent(0), delegateAgent.address, "stored mirror documents the last notified state");
+  assert.equal(
+    await ctx.token.liveAgent(0),
+    "0x0000000000000000000000000000000000000000",
+    "ownership transfer clears the stored delegated mirror"
+  );
   const expiredLiveMetadata = decodeMetadata(await ctx.token.liveTokenURI(0));
   assert.equal(
     expiredLiveMetadata.properties.active_agent,
@@ -1394,14 +1520,7 @@ test("an agent consents to delegation and alone records meaningful interaction",
 test("Solidity trait derivation matches the canonical browser sampler", async () => {
   const ctx = await setup();
   const oracle = await deploy(ctx.adminTx, "src/NFHTraitOracle.sol", "NFHTraitOracle");
-  const enginePath = path.resolve(
-    __dirname,
-    "..",
-    "..",
-    "artifacts",
-    "onchain-art",
-    "nfh-art-engine.js"
-  );
+  const enginePath = path.join(artFixtureRoot, "nfh-art-engine.js");
   const sandbox = {};
   vm.createContext(sandbox);
   vm.runInContext(
@@ -1458,15 +1577,14 @@ test("candidate renderer reconstructs immutable chunks into self-contained oncha
 
   const ctx = await setup();
   const oracle = await deploy(ctx.adminTx, "src/NFHTraitOracle.sol", "NFHTraitOracle");
-  const artifactRoot = path.resolve(__dirname, "..", "..", "artifacts", "onchain-art");
-  const manifest = JSON.parse(fs.readFileSync(path.join(artifactRoot, "manifest.json"), "utf8"));
-  const runtime = fs.readFileSync(path.join(artifactRoot, "nfh-token-runtime.js"));
+  const manifest = JSON.parse(fs.readFileSync(path.join(artFixtureRoot, "manifest.json"), "utf8"));
+  const runtime = fs.readFileSync(path.join(artFixtureRoot, "nfh-token-runtime.js"));
   assert.equal(keccak256(runtime), manifest.runtime.keccak256);
 
   const p5Payload = fs.readFileSync(path.resolve(__dirname, "..", "fixtures", "p5-1.0.0-sepolia.base64.txt"));
   const gunzipPayload = Buffer.from(
     fs.readFileSync(
-      path.resolve(__dirname, "..", "..", "..", "03-PRODUCTION", "art", "gunzipScripts-0.0.1.base64.txt"),
+      gunzipFixture,
       "utf8"
     ).trim()
   );
@@ -1488,7 +1606,7 @@ test("candidate renderer reconstructs immutable chunks into self-contained oncha
   const artChunks = [];
   for (const item of manifest.chunks) {
     artChunks.push(
-      await deployDataChunk(ctx.adminTx, ctx.provider, fs.readFileSync(path.join(artifactRoot, item.file)))
+      await deployDataChunk(ctx.adminTx, ctx.provider, fs.readFileSync(path.join(artFixtureRoot, item.file)))
     );
   }
 

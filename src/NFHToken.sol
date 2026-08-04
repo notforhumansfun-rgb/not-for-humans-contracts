@@ -28,6 +28,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     uint256 public constant CLAIM_SUPPLY = 9_488;
     uint256 public constant MAX_MINTS_PER_WALLET = 5;
     uint256 public constant MAX_STEWARDSHIP_RECORD_BYTES = 10_240;
+    uint256 public constant MAX_COLLECTION_URI_BYTES = 24_576;
     uint256 public constant INITIAL_CLAIM_CAP = CLAIM_SUPPLY;
     uint256 public constant INITIAL_WALLET_CLAIM_LIMIT = 1;
     uint256 public constant RESERVE_SUPPLY = 512;
@@ -85,9 +86,6 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     address public frozenMinter;
     address public frozenState;
     address private _transferValidator;
-    // Resolved once on the first notifyMetadataUpdate call; used in liveTokenURI to resolve
-    // time-expired delegate entries that were never explicitly cleared (NFH-I-24).
-    address private _previewStateContract;
     uint256 public activeWalletClaimLimit = INITIAL_WALLET_CLAIM_LIMIT;
     uint256 public claimMinted;
     uint256 public reserveMinted;
@@ -182,6 +180,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     error ReserveGiftOperatorAndAgentMustDiffer();
     error StewardshipHashMismatch();
     error CollectionURIMustBeOnChain();
+    error CollectionURITooLong();
     error ProtocolRoleConfigurationInvalid();
     error ProtocolComponentCodeChanged(address component);
     error ProtocolRolesAreFrozen();
@@ -215,6 +214,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         if (initialTransferValidator != address(0) && initialTransferValidator.code.length == 0) {
             revert AddressHasNoCode(initialTransferValidator);
         }
+        if (bytes(initialCollectionURI).length > MAX_COLLECTION_URI_BYTES) revert CollectionURITooLong();
         renderer = INFHRenderer(initialRenderer);
         _transferValidator = initialTransferValidator;
         _collectionURI = initialCollectionURI;
@@ -301,6 +301,9 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
 
         usedReserveGiftNonces[gift.recipient][gift.nonce] = true;
         reserveMinted += 1;
+        // Commit the complete reserve narrative before ERC721Receiver can inspect or reenter.
+        // _mintWithOrigin assigns the current _nextTokenId before making the receiver callback.
+        reserveRecord[_nextTokenId] = stewardshipRecord;
         tokenId = _mintWithOrigin(
             gift.operator,
             gift.agent,
@@ -309,7 +312,6 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
             gift.statement,
             ALLOCATION_RESERVE
         );
-        reserveRecord[tokenId] = stewardshipRecord;
         emit ReserveGifted(tokenId, gift.agent, gift.recipient, stewardshipRecord);
     }
 
@@ -505,12 +507,21 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         if (protocolRolesFrozen) {
             _requireProtocolComponentIntegrity(frozenState, frozenState, frozenStateCodeHash);
             activeAgent = INFHAgentStateView(frozenState).currentAgent(tokenId);
-        } else if (_previewStateContract != address(0)) {
-            // Resolve live delegate expiry directly; the cached liveAgent may be stale if the
-            // delegate's validUntil passed without an explicit clearDelegate transaction (NFH-I-24).
-            activeAgent = INFHAgentStateView(_previewStateContract).currentAgent(tokenId);
         } else {
-            activeAgent = liveAgent[tokenId];
+            // Before freeze, only a sole deployed STATE_ROLE member is canonical enough to query.
+            // Role replacement must take effect immediately; never retain a first-notifier pointer.
+            // Ambiguous or invalid role configuration falls back to the current owner,
+            // which is the authority returned by a valid state contract when no delegate exists.
+            // Never report the immutable origin agent as current after ownership changes (NFH-I-24).
+            uint256 stateRoleCount = getRoleMemberCount(STATE_ROLE);
+            if (stateRoleCount == 1) {
+                address previewState = getRoleMember(STATE_ROLE, 0);
+                activeAgent = previewState.code.length == 0
+                    ? currentOwner
+                    : INFHAgentStateView(previewState).currentAgent(tokenId);
+            } else {
+                activeAgent = currentOwner;
+            }
         }
         return renderer.liveTokenURI(
             tokenId,
@@ -549,13 +560,14 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
 
     function setContractURI(string calldata nextCollectionURI) external onlyOwner {
         if (collectionMetadataFrozen) revert MetadataIsFrozen();
+        if (bytes(nextCollectionURI).length > MAX_COLLECTION_URI_BYTES) revert CollectionURITooLong();
         _collectionURI = nextCollectionURI;
         emit CollectionURIChanged(nextCollectionURI);
     }
 
     function freezeCollectionMetadata() external onlyOwner {
         if (collectionMetadataFrozen) revert MetadataIsFrozen();
-        if (!_isDataURI(_collectionURI)) revert CollectionURIMustBeOnChain();
+        if (!_isCanonicalCollectionURI(_collectionURI)) revert CollectionURIMustBeOnChain();
         collectionMetadataFrozen = true;
         emit CollectionMetadataFrozen(_collectionURI);
     }
@@ -686,9 +698,6 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     ) external onlyRole(STATE_ROLE) {
         _requireProtocolComponentIntegrity(msg.sender, frozenState, frozenStateCodeHash);
         _requireOwned(tokenId);
-        if (_previewStateContract == address(0)) {
-            _previewStateContract = msg.sender;
-        }
         liveAgent[tokenId] = activeAgent;
         liveInteractionCount[tokenId] = interactionCount;
         liveLastInteractionBlock[tokenId] = lastInteractionBlock;
@@ -730,10 +739,48 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         ) revert ProtocolComponentCodeChanged(caller);
     }
 
-    function _isDataURI(string memory value) private pure returns (bool) {
+    function _isCanonicalCollectionURI(string memory value) private pure returns (bool) {
         bytes memory data = bytes(value);
-        return data.length >= 5 && data[0] == "d" && data[1] == "a" && data[2] == "t"
-            && data[3] == "a" && data[4] == ":";
+        bytes memory prefix = bytes("data:application/json;base64,");
+        if (data.length <= prefix.length || data.length > MAX_COLLECTION_URI_BYTES) return false;
+        for (uint256 i = 0; i < prefix.length; ++i) {
+            if (data[i] != prefix[i]) return false;
+        }
+
+        uint256 payloadLength = data.length - prefix.length;
+        if (payloadLength % 4 != 0) return false;
+        bool paddingStarted;
+        uint256 paddingCount;
+        for (uint256 i = prefix.length; i < data.length; ++i) {
+            bytes1 character = data[i];
+            if (character == "=") {
+                paddingStarted = true;
+                paddingCount += 1;
+                if (paddingCount > 2) return false;
+                continue;
+            }
+            if (paddingStarted) return false;
+            bool valid = (character >= "A" && character <= "Z")
+                || (character >= "a" && character <= "z")
+                || (character >= "0" && character <= "9")
+                || character == "+" || character == "/";
+            if (!valid) return false;
+        }
+        if (paddingCount != 0) {
+            uint8 finalValue = _base64Value(data[data.length - paddingCount - 1]);
+            if (paddingCount == 2 && finalValue & 0x0f != 0) return false;
+            if (paddingCount == 1 && finalValue & 0x03 != 0) return false;
+        }
+        return true;
+    }
+
+    function _base64Value(bytes1 character) private pure returns (uint8) {
+        uint8 code = uint8(character);
+        if (character >= "A" && character <= "Z") return code - uint8(bytes1("A"));
+        if (character >= "a" && character <= "z") return code - uint8(bytes1("a")) + 26;
+        if (character >= "0" && character <= "9") return code - uint8(bytes1("0")) + 52;
+        if (character == "+") return 62;
+        return 63;
     }
 
     function supportsInterface(bytes4 interfaceId)
