@@ -1,0 +1,70 @@
+{
+  "schema": "nfh-onchain-art/v1",
+  "status": "candidate-not-frozen",
+  "source": "03-PRODUCTION/site/sepolia/index.html portrait engine + 03-PRODUCTION/art/onchain-runtime-wrapper.js",
+  "runtime": {
+    "keccak256": "0x23a057c4c586542fb30bd644493f6747dcdf7afb001a516a57a85aa7c1813f16",
+    "sha256": "0x84b000e74d0d52badaa79362e497f200277690b0cb1cd22833c3dc41bdbd5a6b",
+    "bytes": 70910
+  },
+  "engine": {
+    "keccak256": "0xee4446c54059f5a2f16ca62d8995b46e284f7d8d745b70662b0c6b6e00474e98",
+    "sha256": "0x9932e074e971fcb99bb1b2c073f465a43cb1cfd5949882d45add87efea8395b3",
+    "bytes": 65859
+  },
+  "wrapper": {
+    "keccak256": "0x1dc4ae0647fa2e28ed8d41fbc27e82438fdb9e7dea60fc5fd8d723b496c5bb55",
+    "sha256": "0xbcea225ae3891a88157edce246dcc04b2e2815ddae79da4fec8ae3cabe1bbf39",
+    "bytes": 5050
+  },
+  "chunks": [
+    {
+      "index": 0,
+      "file": "chunk-00.js",
+      "keccak256": "0xed53193e626116ca0274629febd8750b445b00ca5546e7a090738b4eda3d6a51",
+      "sha256": "0xa0c5ed0fc6a1176a151cfb1d539b62b75867f1f650251d47c94333a8e28d542a",
+      "bytes": 23000
+    },
+    {
+      "index": 1,
+      "file": "chunk-01.js",
+      "keccak256": "0xa771dc3bb542b9f4b801b97da31c52814808fb81714e4cd26ce73d5099d71358",
+      "sha256": "0x73b1eea77792a8f537345bebaad1e8027bb9e4aa7ab777772a7a06675ff810d0",
+      "bytes": 23000
+    },
+    {
+      "index": 2,
+      "file": "chunk-02.js",
+      "keccak256": "0x96bc8bdff73db7145dae9d3ac49aa10beccb110a0c80e7f6491f64434e119f82",
+      "sha256": "0xbc79fe3794809159ae34d58b36008988a8d9e7013fcef4c7b6f4477ce557d83b",
+      "bytes": 23000
+    },
+    {
+      "index": 3,
+      "file": "chunk-03.js",
+      "keccak256": "0x62c608fd2f259a10ea551bae745264dcbe25f9b270ca7b0a3366224d57f31e67",
+      "sha256": "0x9346208e356d8b9c1d8217aee1c5565ba82ba34937b6c3864175f827b2dbf24a",
+      "bytes": 1910
+    }
+  ],
+  "dependency": {
+    "name": "p5@1.0.0",
+    "sourceKeccak256": "0xc311e628c1cbdca448a5e088519a5981cefc3fa5e405b70fc3cab8f56c54a1b4",
+    "sourceBytes": 623012,
+    "lock": "04-SMART-CONTRACT/onchain-dependency-lock.json"
+  },
+  "runtimeControls": {
+    "Space": "replay the same permanent seed",
+    "M": "toggle sound",
+    "S": "download NFH_<tokenId>_<type>.png",
+    "F": "toggle fullscreen",
+    "D": "download NFH_<tokenId>_<type>.md as inert narrative data"
+  },
+  "invariants": [
+    "No network request in the portrait engine or runtime wrapper",
+    "No Math.random in the canonical portrait engine",
+    "Space never changes the token seed or traits",
+    "Audio begins only after a user gesture",
+    "Downloads occur only in the client"
+  ]
+}

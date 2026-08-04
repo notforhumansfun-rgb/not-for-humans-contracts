@@ -26,8 +26,8 @@ if (process.exitCode) process.exit(process.exitCode);
 fs.mkdirSync(outputRoot, { recursive: true });
 
 const manifest = {
-  artifactVersion: 9,
-  contractBuild: "v5.2-refined-permanent-onchain-art-2026-08-03",
+  artifactVersion: 10,
+  contractBuild: "v5.2-audit-hardened-permanent-onchain-art-2026-08-04",
   chainId: 11155111,
   chainName: "Sepolia",
   compiler: solc.version(),
