@@ -16,7 +16,7 @@
   "devDependencies": {
     "ethers": "6.17.0",
     "ganache": "7.9.2",
-    "js-yaml": "^4.1.0",
+    "js-yaml": "5.2.3",
     "solc": "0.8.36"
   }
 }
