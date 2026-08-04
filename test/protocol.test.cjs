@@ -1481,6 +1481,39 @@ test("an agent consents to delegation and alone records meaningful interaction",
     "pre-freeze live metadata follows the sole canonical state-role member rather than the first notifier"
   );
   await (await ctx.token.connect(ctx.recipient).transferFrom(ctx.recipient.address, ctx.buyer.address, 0)).wait();
+
+  const wrongTokenState = await deploy(
+    ctx.adminTx,
+    "test/contracts/MockAgentStateView.sol",
+    "MockAgentStateView",
+    [ctx.buyer.address, delegateAgent.address, false]
+  );
+  await (await ctx.token.connect(ctx.adminTx).grantRole(stateRole, await wrongTokenState.getAddress())).wait();
+  await (await ctx.token.connect(ctx.adminTx).revokeRole(stateRole, await replacementState.getAddress())).wait();
+  const wrongTokenMetadata = decodeMetadata(await ctx.token.liveTokenURI(0));
+  assert.equal(
+    wrongTokenMetadata.properties.active_agent,
+    ctx.buyer.address.toLowerCase(),
+    "a sole state-role contract bound to another token falls back to the current owner"
+  );
+
+  const revertingState = await deploy(
+    ctx.adminTx,
+    "test/contracts/MockAgentStateView.sol",
+    "MockAgentStateView",
+    [await ctx.token.getAddress(), delegateAgent.address, true]
+  );
+  await (await ctx.token.connect(ctx.adminTx).grantRole(stateRole, await revertingState.getAddress())).wait();
+  await (await ctx.token.connect(ctx.adminTx).revokeRole(stateRole, await wrongTokenState.getAddress())).wait();
+  const revertingStateMetadata = decodeMetadata(await ctx.token.liveTokenURI(0));
+  assert.equal(
+    revertingStateMetadata.properties.active_agent,
+    ctx.buyer.address.toLowerCase(),
+    "a reverting sole state-role contract falls back to the current owner"
+  );
+
+  await (await ctx.token.connect(ctx.adminTx).grantRole(stateRole, await replacementState.getAddress())).wait();
+  await (await ctx.token.connect(ctx.adminTx).revokeRole(stateRole, await revertingState.getAddress())).wait();
   await (await ctx.token.connect(ctx.adminTx).grantRole(stateRole, await ctx.state.getAddress())).wait();
   const ambiguousRoleMetadata = decodeMetadata(await ctx.token.liveTokenURI(0));
   assert.equal(

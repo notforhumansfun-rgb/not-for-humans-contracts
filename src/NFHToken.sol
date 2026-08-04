@@ -516,9 +516,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
             uint256 stateRoleCount = getRoleMemberCount(STATE_ROLE);
             if (stateRoleCount == 1) {
                 address previewState = getRoleMember(STATE_ROLE, 0);
-                activeAgent = previewState.code.length == 0
-                    ? currentOwner
-                    : INFHAgentStateView(previewState).currentAgent(tokenId);
+                activeAgent = _previewCurrentAgent(previewState, tokenId, currentOwner);
             } else {
                 activeAgent = currentOwner;
             }
@@ -536,6 +534,35 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
             state.seed,
             state.finalized
         );
+    }
+
+    function _previewCurrentAgent(address previewState, uint256 tokenId, address currentOwner)
+        private
+        view
+        returns (address)
+    {
+        if (previewState.code.length == 0) return currentOwner;
+
+        (bool tokenOk, bytes memory tokenData) = previewState.staticcall{gas: 50_000}(
+            abi.encodeCall(ITokenBound.token, ())
+        );
+        if (!tokenOk || tokenData.length != 32) return currentOwner;
+        uint256 rawToken;
+        assembly ("memory-safe") {
+            rawToken := mload(add(tokenData, 0x20))
+        }
+        if (rawToken > type(uint160).max || address(uint160(rawToken)) != address(this)) return currentOwner;
+
+        (bool agentOk, bytes memory agentData) = previewState.staticcall{gas: 50_000}(
+            abi.encodeCall(INFHAgentStateView.currentAgent, (tokenId))
+        );
+        if (!agentOk || agentData.length != 32) return currentOwner;
+        uint256 rawAgent;
+        assembly ("memory-safe") {
+            rawAgent := mload(add(agentData, 0x20))
+        }
+        if (rawAgent == 0 || rawAgent > type(uint160).max) return currentOwner;
+        return address(uint160(rawAgent));
     }
 
     function setRenderer(address nextRenderer) external onlyOwner {
