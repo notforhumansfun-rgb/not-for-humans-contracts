@@ -20,6 +20,10 @@ vm.runInContext(
 
 const categories = [
   ["Agent Type", (t) => t.type.name],
+  ["Chassis", (t) => t.chassis.name],
+  ["Personality", (t) => t.personality.name],
+  ["Colorway", (t) => t.colorway.name],
+  ["Voice", (t) => t.voice.name],
   ["Background", (t) => t.bg.name],
   ["Head Extension", (t) => t.ext.name],
   ["Eye Configuration", (t) => t.eyeCfg.name],

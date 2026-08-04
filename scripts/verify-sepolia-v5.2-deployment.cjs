@@ -57,15 +57,15 @@ async function main() {
 
   const deploymentTargets = {
     gunzip_chunk_deployment: receipt.contracts.gunzip_chunk,
-    art_chunk_0_deployment: receipt.contracts.art_chunk_0,
-    art_chunk_1_deployment: receipt.contracts.art_chunk_1,
-    art_chunk_2_deployment: receipt.contracts.art_chunk_2,
     trait_oracle_deployment: receipt.contracts.trait_oracle,
     renderer_deployment: receipt.contracts.renderer,
     token_deployment: receipt.contracts.token,
     claim_minter_deployment: receipt.contracts.claim_minter,
     agent_state_deployment: receipt.contracts.agent_state
   };
+  for (let index = 0; index < plan.newImmutableChunks.art.length; index += 1) {
+    deploymentTargets[`art_chunk_${index}_deployment`] = receipt.contracts[`art_chunk_${index}`];
+  }
   for (const [name, address] of Object.entries(deploymentTargets)) {
     const mined = await provider.getTransactionReceipt(receipt.transactions[name]);
     assert.ok(mined, `${name} receipt exists`);
@@ -115,13 +115,13 @@ async function main() {
 
   const renderer = new Contract(receipt.contracts.renderer, artifact("NFHOnchainRenderer").abi, provider);
   assert.equal(await renderer.verifyIntegrity(), true);
-  assert.equal(await renderer.p5ChunkCount(), 10n);
-  assert.equal(await renderer.artChunkCount(), 3n);
+  assert.equal(await renderer.p5ChunkCount(), BigInt(plan.existingDependencies.sepolia.chunks.length));
+  assert.equal(await renderer.artChunkCount(), BigInt(plan.newImmutableChunks.art.length));
   assert.equal((await renderer.traitOracle()).toLowerCase(), receipt.contracts.trait_oracle.toLowerCase());
   assert.equal(await renderer.p5PayloadHash(), plan.existingDependencies.sepolia.compressedPayloadKeccak256);
   assert.equal(await renderer.gunzipScriptHash(), plan.newImmutableChunks.gunzip.payloadKeccak256);
   assert.equal(await renderer.artRuntimeHash(), plan.artRuntime.keccak256);
-  for (let index = 0; index < 10; index += 1) {
+  for (let index = 0; index < plan.existingDependencies.sepolia.chunks.length; index += 1) {
     const actual = await renderer.p5Chunk(index);
     const expected = plan.existingDependencies.sepolia.chunks[index];
     assert.equal(actual.pointer.toLowerCase(), expected.pointer.toLowerCase());
@@ -131,7 +131,7 @@ async function main() {
   }
   const gunzip = await renderer.gunzipChunk();
   assert.equal(gunzip.pointer.toLowerCase(), receipt.contracts.gunzip_chunk.toLowerCase());
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < plan.newImmutableChunks.art.length; index += 1) {
     const actual = await renderer.artChunk(index);
     const expected = plan.newImmutableChunks.art[index];
     assert.equal(actual.pointer.toLowerCase(), receipt.contracts[`art_chunk_${index}`].toLowerCase());
@@ -186,7 +186,9 @@ async function main() {
   assert.equal(royalty[1], parseEther("0.1"));
 
   console.log(`Verified v5.2 Sepolia deployment ${receipt.contracts.token}.`);
-  console.log("11/11 receipts succeeded; 10 p5 chunks, 4 new data chunks, and 5 compiled runtimes match; wiring, zero-state, 10% royalty, and all four unfrozen gates passed.");
+  const dataChunkCount = 1 + plan.newImmutableChunks.art.length;
+  const receiptCount = dataChunkCount + 5 + 2;
+  console.log(`${receiptCount}/${receiptCount} receipts succeeded; ${plan.existingDependencies.sepolia.chunks.length} p5 chunks, ${dataChunkCount} new data chunks, and 5 compiled runtimes match; wiring, zero-state, 10% royalty, and all four unfrozen gates passed.`);
 }
 
 main().catch((error) => {

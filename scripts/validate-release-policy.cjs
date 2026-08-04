@@ -149,7 +149,7 @@ assert(tokenworks.royalty_boundary.direct_deposits_enabled === false, "TokenWork
 assert(tokenworks.wrapper_workaround === "rejected", "wrapped-NFH workaround must remain rejected");
 
 const agentCard = json("03-PRODUCTION/site/.well-known/agent-card.json");
-assert(agentCard.protocolVersion === "0.6.0", "agent card must expose protocol v0.6.0");
+assert(agentCard.protocolVersion === "0.7.0", "agent card must expose protocol v0.7.0");
 assert(agentCard.capabilities.originStream === true, "agent card must expose the canonical Origin Stream");
 assert(agentCard.previewUrl === "https://notforhumans.fun/sepolia/", "agent card must expose the public Sepolia preview route");
 assert(agentCard["x-release-policy"].publicClaimsOpenAtLaunch === true, "agent card must expose continuous public claims");
@@ -163,10 +163,11 @@ assert(policy.platform_composability.erc8257.standard_status === "draft", "relea
 assert(policy.platform_composability.erc8257.onchain_registration === false, "release policy must keep ERC-8257 registration disabled");
 
 const openapi = json("03-PRODUCTION/site/api/openapi.json");
-assert(openapi.info.version === "0.6.0-preview", "OpenAPI description must expose v0.6.0 preview");
+assert(openapi.info.version === "0.7.0-preview", "OpenAPI description must expose v0.7.0 preview");
 assert(openapi["x-mcp"].censusTools.length === 3, "OpenAPI description must expose the Census and Origin Stream tools");
 assert(!Object.keys(openapi.paths).some((path) => path === "/api/market/{action}" || path === "/api/census/receipts"), "OpenAPI must not advertise unimplemented REST write paths");
-assert(Object.keys(openapi.paths).every((path) => path.endsWith(".json")), "OpenAPI paths must describe real static JSON files only");
+assert(Object.keys(openapi.paths).every((path) => path.endsWith(".json") || path === "/api/marketplace.php"), "OpenAPI paths must describe real static JSON files or the read-only marketplace feed");
+assert(Object.entries(openapi.paths).every(([, operations]) => Object.keys(operations).every((method) => method === "get")), "OpenAPI must expose GET-only paths");
 for (const advertisedPath of Object.keys(openapi.paths)) {
   const localPath = path.join(projectRoot, "03-PRODUCTION/site", advertisedPath.slice(1));
   assert(fs.existsSync(localPath), `OpenAPI advertises a missing static file: ${advertisedPath}`);

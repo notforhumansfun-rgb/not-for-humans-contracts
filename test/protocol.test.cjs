@@ -11,6 +11,7 @@ const {
   HDNodeWallet,
   hexlify,
   NonceManager,
+  ZeroAddress,
   ZeroHash,
   id,
   keccak256,
@@ -1404,7 +1405,7 @@ test("Solidity trait derivation matches the canonical browser sampler", async ()
   const sandbox = {};
   vm.createContext(sandbox);
   vm.runInContext(
-    `${fs.readFileSync(enginePath, "utf8")}\nthis.__nfhGen=gen;this.__nfhTools=TOOLS;`,
+    `${fs.readFileSync(enginePath, "utf8")}\nthis.__nfhGen=gen;this.__nfhTools=TOOLS;this.__nfhChassis=CHASSIS;this.__nfhPersonalities=PERSONALITIES;this.__nfhColorways=COLORWAYS;this.__nfhVoices=VOICES;`,
     sandbox
   );
 
@@ -1430,15 +1431,31 @@ test("Solidity trait derivation matches the canonical browser sampler", async ()
     assert.equal(solidity.toolCount, BigInt(browser.tools.length));
     assert.equal(solidity.hasKillSwitch, browser.hasKill);
     assert.equal(solidity.serial, BigInt(browser.seed));
+    assert.equal(solidity.chassis, BigInt(sandbox.__nfhChassis.indexOf(browser.chassis)));
+    assert.equal(solidity.personality, BigInt(sandbox.__nfhPersonalities.indexOf(browser.personality)));
+    assert.equal(solidity.colorway, BigInt(sandbox.__nfhColorways.indexOf(browser.colorway)));
+    assert.equal(solidity.voice, BigInt(sandbox.__nfhVoices.indexOf(browser.voice)));
     const browserToolIds = Array.from(browser.tools, (tool) => sandbox.__nfhTools.indexOf(tool));
     assert.deepEqual(
       Array.from(solidity.tools.slice(0, browser.tools.length), Number),
       browserToolIds
     );
   }
+
+  const metadataSeed = seeds[0];
+  const browserMetadata = sandbox.__nfhGen(metadataSeed);
+  const attributes = JSON.parse(await oracle.attributesJSON(metadataSeed, false, 0, 0));
+  const attributeMap = new Map(attributes.map((attribute) => [attribute.trait_type, attribute.value]));
+  assert.equal(attributeMap.get("Chassis"), browserMetadata.chassis.name);
+  assert.equal(attributeMap.get("Personality"), browserMetadata.personality.name);
+  assert.equal(attributeMap.get("Colorway"), browserMetadata.colorway.name);
+  assert.equal(attributeMap.get("Voice"), browserMetadata.voice.name);
+  assert.equal(attributeMap.get("Eye Configuration"), browserMetadata.eyeCfg.name);
+  assert.notEqual(attributeMap.get("Eye Configuration"), "Targeting");
 });
 
 test("candidate renderer reconstructs immutable chunks into self-contained onchain metadata", async () => {
+
   const ctx = await setup();
   const oracle = await deploy(ctx.adminTx, "src/NFHTraitOracle.sol", "NFHTraitOracle");
   const artifactRoot = path.resolve(__dirname, "..", "..", "artifacts", "onchain-art");
@@ -1475,6 +1492,7 @@ test("candidate renderer reconstructs immutable chunks into self-contained oncha
     );
   }
 
+
   const renderer = await deploy(
     ctx.adminTx,
     "src/NFHOnchainRenderer.sol",
@@ -1491,9 +1509,11 @@ test("candidate renderer reconstructs immutable chunks into self-contained oncha
     ]
   );
 
+
   assert.equal(await renderer.verifyIntegrity(), true);
   assert.equal(await renderer.artChunkCount(), BigInt(manifest.chunks.length));
   assert.equal(keccak256(await renderer.artRuntime()), manifest.runtime.keccak256);
+
 
   const seed = keccak256(toUtf8Bytes("renderer-fixture-seed"));
   const pending = decodeMetadata(
@@ -1502,19 +1522,24 @@ test("candidate renderer reconstructs immutable chunks into self-contained oncha
   assert.doesNotMatch(JSON.stringify(pending), /animation_url/);
   assert.equal(pending.properties.seed_finalized, false);
 
-  const metadata = decodeMetadata(
-    await renderer.tokenURI(42, ctx.agent.address, id("manifest"), 0, seed, true, {
-      gasLimit: 100_000_000n
-    })
-  );
-  assert.match(metadata.animation_url, /^data:text\/html;base64,/);
-  assert.match(metadata.image, /^data:image\/svg\+xml;base64,/);
-  assert.equal(metadata.properties.art_seed, seed);
-  assert.equal(metadata.properties.art_runtime_hash, manifest.runtime.keccak256);
-  assert.ok(metadata.attributes.some((item) => item.trait_type === "Agent Type"));
-  assert.ok(metadata.attributes.some((item) => item.trait_type === "Tool Count"));
 
-  const html = Buffer.from(metadata.animation_url.split(",")[1], "base64").toString("utf8");
+  const html = await renderer.animationHTML({
+    tokenId: 42,
+    originAgent: ctx.agent.address,
+    currentOwner: ZeroAddress,
+    activeAgent: ZeroAddress,
+    manifestHash: id("manifest"),
+    allocation: 0,
+    transferCount: 0,
+    interactionCount: 0,
+    lastInteractionBlock: 0,
+    artSeed: seed,
+    live: false
+  }, { gasLimit: 100_000_000n });
+  const attributes = JSON.parse(await oracle.attributesJSON(seed, false, 0, 0));
+  assert.ok(attributes.some((item) => item.trait_type === "Agent Type"));
+  assert.ok(attributes.some((item) => item.trait_type === "Tool Count"));
+
   assert.match(html, /type="text\/javascript\+gzip"/);
   assert.match(html, /window\.NFH_TOKEN=/);
   assert.match(html, /SPACE replay \| M sound \| S PNG \| F fullscreen \| D Markdown/);

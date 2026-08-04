@@ -5,10 +5,15 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "../../..");
 const exists = (relative) => fs.existsSync(path.join(root, relative));
 const evidence = JSON.parse(fs.readFileSync(path.join(root, "03-PRODUCTION/local-sepolia-console/current-canary.json"), "utf8"));
+const rendererPlan = JSON.parse(fs.readFileSync(path.join(root, "04-SMART-CONTRACT/artifacts/onchain-art/renderer-deployment-plan.json"), "utf8"));
+const suitePassed = (value) => {
+  const match = /^(\d+)\/(\d+)$/.exec(value || "");
+  return Boolean(match && match[1] === match[2]);
+};
 
 const gates = [
-  { id: "local-tests", label: "Local verification matrix", status: evidence.tests?.foundry === "16/16" && evidence.tests?.legacySolidity === "24/24" && evidence.tests?.mcp === "passed" && evidence.tests?.erc8257 === "3/3" && evidence.tests?.originStream === "7/7" && evidence.tests?.traitCorpus === "10000/10000" ? "pass" : "fail", evidence: "current-canary.json" },
-  { id: "sepolia-canary", label: "Finalized Sepolia token #0 canary", status: evidence.status === "verified-finalized-permanent-art" && evidence.seedFinalized ? "pass" : "fail", evidence: "current-canary.json" },
+  { id: "local-tests", label: "Local verification matrix", status: suitePassed(evidence.tests?.foundry) && suitePassed(evidence.tests?.legacySolidity) && evidence.tests?.mcp === "passed" && evidence.tests?.erc8257 === "3/3" && evidence.tests?.originStream === "7/7" && evidence.tests?.traitCorpus === "10000/10000" ? "pass" : "fail", evidence: "current-canary.json" },
+  { id: "sepolia-canary", label: "Finalized Sepolia token #0 canary for current renderer", status: evidence.status === "verified-finalized-permanent-art" && evidence.seedFinalized && evidence.rendererPlanCommitment === rendererPlan.rendererManifestCommitment ? "pass" : "blocked", evidence: "current-canary.json renderer commitment must match renderer-deployment-plan.json" },
   { id: "audit", label: "Independent security audit", status: "blocked", evidence: "AUDITOR-RESPONSE.md has no completed signed review" },
   { id: "safe", label: "Production 2-of-3 hardware Safe rehearsal", status: "blocked", evidence: "No production Safe record is present" },
   { id: "canaries", label: "32 independent Sepolia canaries", status: "blocked", evidence: "Four local/operator canary outcomes are evidenced; independent operators are still required" },

@@ -21,7 +21,9 @@ contract NFHAgentState is EIP712, INFHAgentStateView {
 
     struct Delegate {
         address agent;
-        address ownerAtSet;
+        // Binds delegation to the exact ownership epoch. Any transfer (including round-trips back to
+        // the original owner) increments the token's transferCount, permanently invalidating this record.
+        uint256 transferCountAtSet;
         uint32 permissions;
         uint64 validUntil;
     }
@@ -98,7 +100,7 @@ contract NFHAgentState is EIP712, INFHAgentStateView {
         usedDelegateNonces[consent.agent][consent.nonce] = true;
         delegateOf[consent.tokenId] = Delegate({
             agent: consent.agent,
-            ownerAtSet: currentOwner,
+            transferCountAtSet: token.transferCount(consent.tokenId),
             permissions: consent.permissions,
             validUntil: consent.validUntil
         });
@@ -135,7 +137,7 @@ contract NFHAgentState is EIP712, INFHAgentStateView {
         Delegate memory currentDelegate = delegateOf[tokenId];
         if (
             currentDelegate.agent != address(0)
-                && currentDelegate.ownerAtSet == currentOwner
+                && currentDelegate.transferCountAtSet == token.transferCount(tokenId)
                 && block.timestamp <= currentDelegate.validUntil
                 && currentDelegate.permissions & PERMISSION_INTERACT != 0
         ) {

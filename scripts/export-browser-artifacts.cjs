@@ -16,7 +16,8 @@ const exportsList = [
   ["src/NFHOnchainRenderer.sol", "NFHOnchainRenderer"],
   ["src/NFHToken.sol", "NFHToken"],
   ["src/NFHClaimMinter.sol", "NFHClaimMinter"],
-  ["src/NFHAgentState.sol", "NFHAgentState"]
+  ["src/NFHAgentState.sol", "NFHAgentState"],
+  ["test/contracts/MockERC1271Recipient.sol", "MockERC1271Recipient"]
 ];
 
 const contracts = compile();
@@ -25,8 +26,8 @@ if (process.exitCode) process.exit(process.exitCode);
 fs.mkdirSync(outputRoot, { recursive: true });
 
 const manifest = {
-  artifactVersion: 8,
-  contractBuild: "v5.2-permanent-onchain-art-2026-08-02",
+  artifactVersion: 9,
+  contractBuild: "v5.2-refined-permanent-onchain-art-2026-08-03",
   chainId: 11155111,
   chainName: "Sepolia",
   compiler: solc.version(),

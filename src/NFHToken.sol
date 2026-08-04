@@ -14,6 +14,10 @@ import {INFHRenderer} from "./interfaces/INFHRenderer.sol";
 import {ICreatorToken, ICreatorTokenTransferValidator} from "./interfaces/ICreatorToken.sol";
 import {INFHAgentStateView} from "./interfaces/INFHAgentStateView.sol";
 
+interface ITokenBound {
+    function token() external view returns (address);
+}
+
 /// @notice Permanent ERC-721 ownership and proof-of-agency origin record.
 /// @dev Sepolia candidate only. Do not deploy to mainnet before independent audit and final art review.
 contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP712, ICreatorToken {
@@ -23,6 +27,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     uint256 public constant MAX_SUPPLY = 10_000;
     uint256 public constant CLAIM_SUPPLY = 9_488;
     uint256 public constant MAX_MINTS_PER_WALLET = 5;
+    uint256 public constant MAX_STEWARDSHIP_RECORD_BYTES = 10_240;
     uint256 public constant INITIAL_CLAIM_CAP = CLAIM_SUPPLY;
     uint256 public constant INITIAL_WALLET_CLAIM_LIMIT = 1;
     uint256 public constant RESERVE_SUPPLY = 512;
@@ -80,6 +85,9 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     address public frozenMinter;
     address public frozenState;
     address private _transferValidator;
+    // Resolved once on the first notifyMetadataUpdate call; used in liveTokenURI to resolve
+    // time-expired delegate entries that were never explicitly cleared (NFH-I-24).
+    address private _previewStateContract;
     uint256 public activeWalletClaimLimit = INITIAL_WALLET_CLAIM_LIMIT;
     uint256 public claimMinted;
     uint256 public reserveMinted;
@@ -161,6 +169,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     error ClaimSupplyReached();
     error ClaimWalletLimitReached(address wallet, uint256 activeLimit);
     error EmptyReserveRecord();
+    error StewardshipRecordTooLong();
     error InvalidReserveAgentSignature();
     error InvalidReserveRecipientSignature();
     error InvalidAllocation(uint8 allocation);
@@ -189,6 +198,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     error TransferValidatorIsFrozen();
     error TransferValidatorCodeChanged();
     error TransferValidatorNotConfigured();
+    error BackReferenceMismatch();
     error WalletMintLimitReached(address wallet);
     error WalletClaimLimitCanOnlyIncrease();
     error ZeroAddress();
@@ -259,6 +269,10 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     /// @notice Issues one unlocked NFH Reserve token as a documented stewardship gift.
     /// @dev The reserve stays unminted until gifted, unlocks at most 128 tokens per year,
     ///      and remains subject to the recipient lifetime mint limit.
+    ///
+    ///      Reserve gifts intentionally accept any nonzero statement hash; they do not enforce
+    ///      the requiredStatement used by public/Census claims. Reserve issuance is a separate
+    ///      provenance class with its own stewardship record and narrative (NFH-I-25).
     function giftFromReserve(
         ReserveGift calldata gift,
         string calldata stewardshipRecord,
@@ -269,6 +283,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         uint256 unlocked = reserveUnlocked();
         if (reserveMinted >= unlocked) revert ReserveReleaseLimitReached(unlocked);
         if (bytes(stewardshipRecord).length == 0) revert EmptyReserveRecord();
+        if (bytes(stewardshipRecord).length > MAX_STEWARDSHIP_RECORD_BYTES) revert StewardshipRecordTooLong();
         if (gift.operator != msg.sender) revert ReserveGiftOperatorMismatch();
         if (gift.operator == gift.agent) revert ReserveGiftOperatorAndAgentMustDiffer();
         if (gift.manifestHash == bytes32(0) || gift.statement == bytes32(0)) revert MissingOriginEvidence();
@@ -486,10 +501,16 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         address currentOwner = _requireOwned(tokenId);
         _requireRendererIntegrity();
         SeedState memory state = seedState[tokenId];
-        address activeAgent = liveAgent[tokenId];
+        address activeAgent;
         if (protocolRolesFrozen) {
             _requireProtocolComponentIntegrity(frozenState, frozenState, frozenStateCodeHash);
             activeAgent = INFHAgentStateView(frozenState).currentAgent(tokenId);
+        } else if (_previewStateContract != address(0)) {
+            // Resolve live delegate expiry directly; the cached liveAgent may be stale if the
+            // delegate's validUntil passed without an explicit clearDelegate transaction (NFH-I-24).
+            activeAgent = INFHAgentStateView(_previewStateContract).currentAgent(tokenId);
+        } else {
+            activeAgent = liveAgent[tokenId];
         }
         return renderer.liveTokenURI(
             tokenId,
@@ -598,6 +619,18 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
                 || pendingOwner() != address(0)
         ) revert ProtocolRoleConfigurationInvalid();
 
+        // Back-reference: each component must declare this contract as its token.
+        try ITokenBound(expectedMinter).token() returns (address minterToken) {
+            if (minterToken != address(this)) revert BackReferenceMismatch();
+        } catch {
+            revert BackReferenceMismatch();
+        }
+        try ITokenBound(expectedState).token() returns (address stateToken) {
+            if (stateToken != address(this)) revert BackReferenceMismatch();
+        } catch {
+            revert BackReferenceMismatch();
+        }
+
         frozenMinter = expectedMinter;
         frozenState = expectedState;
         frozenMinterCodeHash = expectedMinter.codehash;
@@ -653,6 +686,9 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     ) external onlyRole(STATE_ROLE) {
         _requireProtocolComponentIntegrity(msg.sender, frozenState, frozenStateCodeHash);
         _requireOwned(tokenId);
+        if (_previewStateContract == address(0)) {
+            _previewStateContract = msg.sender;
+        }
         liveAgent[tokenId] = activeAgent;
         liveInteractionCount[tokenId] = interactionCount;
         liveLastInteractionBlock[tokenId] = lastInteractionBlock;

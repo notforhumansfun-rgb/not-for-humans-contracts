@@ -20,6 +20,7 @@ interface INFHToken {
     function ownerOf(uint256 tokenId) external view returns (address);
     function originAgent(uint256 tokenId) external view returns (address);
     function originRecipient(uint256 tokenId) external view returns (address);
+    function transferCount(uint256 tokenId) external view returns (uint256);
     function notifyMetadataUpdate(
         uint256 tokenId,
         address activeAgent,

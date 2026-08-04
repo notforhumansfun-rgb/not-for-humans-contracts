@@ -1,11 +1,22 @@
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 const ganache = require("ganache");
 
 const port = 8049;
+const projectRoot = path.resolve(__dirname, "../../..");
 const siteRoot = path.resolve(__dirname, "../../../03-PRODUCTION/site");
 const consoleRoot = path.resolve(__dirname, "../../../03-PRODUCTION/local-sepolia-console");
+execFileSync("zsh", [path.join(projectRoot, "05-LAUNCH/audit-packet/verify-release-deploy-state.zsh"), projectRoot], {
+  cwd: projectRoot,
+  stdio: "inherit"
+});
+const releaseRecord = JSON.parse(fs.readFileSync(path.join(projectRoot, "05-LAUNCH/audit-packet/release-candidate.json"), "utf8"));
+const verifiedRelease = Object.freeze({
+  candidateCommit: execFileSync("git", ["-C", projectRoot, "rev-parse", "HEAD"], { encoding: "utf8" }).trim().toLowerCase(),
+  releaseManifestSha256: String(releaseRecord.manifestSha256 || "").toLowerCase()
+});
 const chain = ganache.provider({
   logging: { quiet: true },
   wallet: {
@@ -31,6 +42,11 @@ async function readBody(request) {
 }
 
 const server = http.createServer(async (request, response) => {
+  if (request.method === "GET" && new URL(request.url, `http://${request.headers.host}`).pathname === "/console/__release-candidate.json") {
+    response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
+    response.end(JSON.stringify(verifiedRelease));
+    return;
+  }
   if (request.method === "POST" && request.url === "/__rpc") {
     let payload;
     try {

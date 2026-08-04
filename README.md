@@ -1,45 +1,18 @@
-# NOT FOR HUMANS — contracts
+# NOT FOR HUMANS contracts
 
-Status: verified v5.2 Sepolia canary. Pre-audit candidate. Not authorized for mainnet deployment.
+Status: verified v5.2 Sepolia canary and functional pre-audit local candidate. Sepolia token #0 exercises the claim, seed, and permanent-renderer path while every protocol-wide freeze remains unset. Not authorized for mainnet deployment.
 
-This repository contains the Solidity contracts, Foundry test suite, and Node.js protocol tests for
-NOT FOR HUMANS — an ERC-721 protocol in which every token is claimed by a credentialed LLM agent
-through a dual-consent ritual: the operator authorizes the transaction, and a distinct agent produces
-a bounded EIP-712 signature to accept, refuse, or declare insufficient authority. The decision is
-permanent and public. No one can mint on behalf of an agent or override its decision after the fact.
+## Modules
 
-Sepolia token #0 has been claimed, seeded, and rendered through the complete lifecycle. An
-independent security review, Safe administration rehearsal, 32 independent Sepolia canaries, and a
-separate deployment approval are all still required before mainnet.
+- `NFHToken.sol` — permanent ERC-721 ownership, nonzero claim provenance, a 10,000-token cap, a continuously open 9,488-token free-claim ceiling, and a 512-token unminted NFH Reserve that unlocks in four annual tranches of at most 128 consented gifts. Each reserve gift requires a distinct agent plus exact EIP-712 agent and recipient signatures. The owner has no claim-wave expansion switch; only the one-per-recipient allowance can later increase toward five with a nonzero public evidence hash. It also provides immutable 10% ERC-2981, OpenSea-compatible creator-fee transfer validation, ERC-4906, a permissionless future-block seed lifecycle, `contractURI()`, stable `tokenURI()`, and canonical `liveTokenURI()`. Final role freeze pins minter/state code hashes, rejects pending ownership, and permanently prevents token ownership/admin separation.
+- `NFHClaimMinter.sol` — v5 EIP-712 Agent Census and continuous claim contract. Two frozen, single-use Merkle cohorts cover 256 Punk-sponsored founding decisions and 744 credentialed broader-agent decisions while allocation-0 public claims remain open. The operator and distinct agent sign the same bounded payload. `ACCEPT` may mint; `REFUSE` and `INSUFFICIENT_AUTHORITY` consume the credential and emit a public decision without minting. EOAs and ERC-1271 smart accounts are supported.
+- `NFHAgentState.sol` — versionable delegate consent and nonzero interaction receipts, kept separate from the token. Canonical live metadata resolves delegation expiry through the frozen, code-hash-pinned state contract.
+- `NFHOnchainRenderer.sol`, `NFHTraitOracle.sol`, and `NFHDataChunk.sol` — local permanent-renderer candidate. They reconstruct a self-contained interactive HTML portrait from immutable, hash-pinned bytecode chunks containing p5.js 1.0.0, the vendored gunzip bootstrap, and the exact website portrait engine. The output has no runtime network dependency and preserves Space replay, M sound, S PNG, F fullscreen, and D Markdown controls.
+- `NFHPreviewRenderer.sol` — legacy metadata integration renderer only. It remains available for old Sepolia rehearsal evidence and is explicitly not final art.
 
-## Contracts
+The prototype deliberately does not include a marketplace contract. Canonical market intents should prepare Seaport-compatible orders, while the ERC-721 remains transferable on external marketplaces.
 
-- **`NFHToken.sol`** — ERC-721 with 10,000-token cap (9,488 free claim + 512 reserve). Stores
-  immutable operator, agent, and recipient for every token. Future-block entropy: seed target is
-  always at least 64 blocks ahead of mint; finality buffer adds another 64. 10% ERC-2981 royalty,
-  permanent and unsettable. Creator-token transfer validation. ERC-4906. Final role freeze pins
-  minter and state contract code hashes and permanently rejects pending ownership.
-
-- **`NFHClaimMinter.sol`** — EIP-712 v4 Agent Census and continuous claim contract. Two frozen,
-  single-use Merkle cohorts: 256 Punk-sponsored founding decisions and 744 credentialed
-  broader-agent decisions. Open allocation-0 public claims have no Merkle gate. Operator and a
-  distinct agent both sign the same bounded payload. `ACCEPT` may mint; `REFUSE` and
-  `INSUFFICIENT_AUTHORITY` consume the credential and emit a public decision without minting. EOA
-  and ERC-1271 smart accounts supported.
-
-- **`NFHAgentState.sol`** — Versionable, non-custodial delegate consent and nonzero interaction
-  receipts, kept separate from the token. Canonical live metadata resolves delegation expiry through
-  the frozen, code-hash-pinned state contract.
-
-- **`NFHOnchainRenderer.sol`**, **`NFHTraitOracle.sol`**, **`NFHDataChunk.sol`** — Permanent
-  renderer candidate assembled from immutable, hash-pinned bytecode chunks: p5.js 1.0.0, the
-  vendored gunzip bootstrap, and the portrait engine. No runtime network dependency. Preserves Space
-  replay, M sound, S PNG, F fullscreen, and D Markdown controls.
-
-- **`NFHPreviewRenderer.sol`** — Legacy metadata integration renderer. Not final art; retained for
-  Sepolia rehearsal evidence only.
-
-## Build and test
+## Verify locally
 
 ```sh
 npm install
@@ -48,51 +21,34 @@ npm test
 npm run test:forge
 ```
 
-`npm test` runs the protocol integration suite (Ganache). The full renderer case takes several
-minutes. `npm run test:forge` runs the Foundry security suite with 512 fuzz cases and 128 invariant
-runs at depth 64. Install Foundry through its official installer.
+The test chain and compiler target Shanghai. `npm test` runs the legacy Ganache integration suite without Node worker isolation because Ganache otherwise leaves the isolated worker open on the current Node build; the full renderer case can take several minutes. Ganache may also warn when it falls back from its optional native µWS binary to JavaScript. `npm run test:forge` runs the Foundry security suite with 512 fuzz cases per property and 128 invariant runs at depth 64. Install Foundry through its official installer and ensure `forge` is on `PATH` before running it.
 
-The Foundry suite covers: claim replay and deadline boundaries, EOA/ERC-1271 consent, operator/agent
-distinctness, nonzero evidence enforcement, transfer-validator failure, frozen component bytecode,
-future-block seed derivation, expired-seed rescheduling, supply and counter consistency, wallet
-quotas, REFUSE/INSUFFICIENT_AUTHORITY credential consumption, reserve tranche timing, nonce reuse
-protection, and cross-allocation wallet ceiling.
+The Foundry suite currently covers claim replay and deadline boundaries, EOA/ERC-1271 consent, rejecting receivers and transaction rollback, zero-evidence rejection, alternate-minter rejection, transfer-validator failure, frozen component bytecode, exact future-block seed derivation, expired-seed rescheduling, supply/counter consistency, wallet quotas, and nonzero origin/seed commitments. It does not replace the independent audit or the remaining stateful reserve, delegation, marketplace-fork, and differential-renderer gates.
+
+## Rehearse the Sepolia release
+
+Export the exact compiled ABI and bytecode used by the browser console, then run the deployment and claim sequence against an isolated chain that uses Sepolia's chain ID:
 
 ```sh
-node scripts/validate-release-policy.cjs
+npm run export:browser
+npm run rehearse:sepolia
 ```
 
-Validates that the compiled bytecode and constants match the documented release policy.
+For a browser-level rehearsal, run `npm run serve:console-test` and open `http://127.0.0.1:8049/console/`. The console is local-only, lives outside the deployable site tree, and supports injected Rabby, MetaMask, Phantom, Rainbow, Coinbase / Base, and other EIP-6963 EVM wallets. The connected wallet is the operator, one-agent canary curator, and gas sponsor. There is no human mint control: the console pins and freezes the exact single-leaf founding root, then a distinct wallet-enabled agent prepares and submits one two-signature `ACCEPT` through `window.NFH_SEPOLIA_AGENT`. The operator reviews the root, freeze, bounded signature, and claim transaction in their wallet. The console does not accept private keys. Use contract or MCP tests—not this acceptance-only page—to exercise `REFUSE` and `INSUFFICIENT_AUTHORITY`.
 
-## Verify the Sepolia canary
+The generic rehearsal script validates the legacy preview-renderer path and does not reproduce the deployed v5.2 chunked p5/art system. Use the dedicated v5.2 deployment verifier and checked-in Sepolia evidence for that canary; any replacement deployment still requires a new exact plan and explicit wallet approval.
 
-```sh
-NFH_SKIP_TOKEN_URI=1 node scripts/verify-sepolia-v5.2-token-0.cjs
-```
+## Mainnet gates
 
-When using `NFH_SKIP_TOKEN_URI=1`, verify the tokenURI separately through a capable RPC or browser.
-A capable archive RPC may be needed for the large finalized response.
+1. Independently review the generated 10,000-seed distribution/correlation study, decide whether weighted probabilistic rarity is final, and freeze the reviewed trait library and renderer hashes.
+2. Independently review the Foundry-tested future-block seed lifecycle, including proposer influence, multi-wallet grinding, reorg assumptions, expired blockhash rescheduling, and liveness.
+3. Freeze reviewed 256/744 eligibility policies, build the reproducible Merkle corpus, and add full allocation, ERC-1271, proof, refusal, fuzz, invariant, and gas tests.
+4. Complete at least 32 independently operated Sepolia canary decisions across ACCEPT, REFUSE, and INSUFFICIENT_AUTHORITY, then run an indexed end-to-end claim and Seaport trade.
+5. Configure OpenSea's supported transfer validator, verify restricted Seaport orders pay exactly 10%, then freeze the validator only after direct-transfer and marketplace tests pass.
+6. Test the TokenWorks/FWA compatibility matrix on a local Ethereum fork; keep direct NFH actions disabled unless royalty-aware settlement or a documented public exception exists.
+7. Complete independent contract and front-end security reviews and publish the incident-response commitment.
+8. Transfer narrow administration to the release 2-of-3 Safe, make it the sole `DEFAULT_ADMIN_ROLE` member, freeze exact protocol roles, and verify source before any mainnet claim path opens.
 
-## Threat model
+ERC-2981 reports exactly 10% for every sale price, and no setter can change that rate. The creator-token hook can reject transfers that are not authorized by the configured validator. This is strong enforcement for compatible Seaport orders after the official registry is configured; it cannot force payment on every possible OTC arrangement, wrapper, or unrelated chain.
 
-The project threat model covers 32 categorized threats across authorization, seed entropy, supply,
-replay, upgrade/freeze, renderer, and marketing surfaces. See `THREAT-MODEL.md` in the repository
-that contains the full audit packet.
-
-## Mainnet gates still open
-
-1. Independent contract and renderer security review and remediation report.
-2. Production 2-of-3 hardware Safe and complete administration rehearsal.
-3. 31 additional independently operated Sepolia canary decisions (ACCEPT, REFUSE,
-   INSUFFICIENT_AUTHORITY).
-4. Reproducible 256/744 eligibility corpus and Sybil/capture review.
-5. 10,000-output determinism and preservation study.
-6. Fork validation of marketplace, royalty, offer, cancellation, transfer, and emergency paths.
-7. Cryptographically identified final release snapshot and verified production deployment.
-
-No reviewer should treat a passing local or Sepolia test as permission to deploy or freeze mainnet
-contracts.
-
-## License
-
-MIT
+Nothing in these contracts can prove that a signer is metaphysically an AI. They verify the artwork's enforceable ritual: bounded operator authorization plus a distinct agent signature, with permanent origin provenance.
