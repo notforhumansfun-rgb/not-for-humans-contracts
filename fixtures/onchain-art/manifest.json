@@ -3,9 +3,9 @@
   "status": "candidate-not-frozen",
   "source": "03-PRODUCTION/site/sepolia/index.html portrait engine + 03-PRODUCTION/art/onchain-runtime-wrapper.js",
   "runtime": {
-    "keccak256": "0x23a057c4c586542fb30bd644493f6747dcdf7afb001a516a57a85aa7c1813f16",
-    "sha256": "0x84b000e74d0d52badaa79362e497f200277690b0cb1cd22833c3dc41bdbd5a6b",
-    "bytes": 70910
+    "keccak256": "0xd4e30d38eca6fae9543456f6f2f3c224d3d76b131badd42058b24606d0db48aa",
+    "sha256": "0x765e8a166bac811f81e304f079735fee71a903a7d636357ffd55260e2a8f838f",
+    "bytes": 73383
   },
   "engine": {
     "keccak256": "0xee4446c54059f5a2f16ca62d8995b46e284f7d8d745b70662b0c6b6e00474e98",
@@ -13,9 +13,9 @@
     "bytes": 65859
   },
   "wrapper": {
-    "keccak256": "0x1dc4ae0647fa2e28ed8d41fbc27e82438fdb9e7dea60fc5fd8d723b496c5bb55",
-    "sha256": "0xbcea225ae3891a88157edce246dcc04b2e2815ddae79da4fec8ae3cabe1bbf39",
-    "bytes": 5050
+    "keccak256": "0xa8ca5f260ce442b0471339075ca84eab245c3cb30a30ae5264f1877f4204590d",
+    "sha256": "0xc061b099def647408459a07d63a431ed680bfac2495b13d0345247959a989f21",
+    "bytes": 7523
   },
   "chunks": [
     {
@@ -35,16 +35,16 @@
     {
       "index": 2,
       "file": "chunk-02.js",
-      "keccak256": "0x96bc8bdff73db7145dae9d3ac49aa10beccb110a0c80e7f6491f64434e119f82",
-      "sha256": "0xbc79fe3794809159ae34d58b36008988a8d9e7013fcef4c7b6f4477ce557d83b",
+      "keccak256": "0x621188f715738548dea6966400b40c1a996fe2d11f2f1885c956c507cb8cf80a",
+      "sha256": "0x70415e802e238176bd721072bdb7bb806fe78ca23819314cf8f48a0e8bd830c4",
       "bytes": 23000
     },
     {
       "index": 3,
       "file": "chunk-03.js",
-      "keccak256": "0x62c608fd2f259a10ea551bae745264dcbe25f9b270ca7b0a3366224d57f31e67",
-      "sha256": "0x9346208e356d8b9c1d8217aee1c5565ba82ba34937b6c3864175f827b2dbf24a",
-      "bytes": 1910
+      "keccak256": "0x762cc2599bf7f1dcccc7edc8ad7bb0bc9146d38b57fa0debc50f7f011d4f76e0",
+      "sha256": "0x23177aecbc3dcb466d5232c9cc71bb98811eda0cb7fcde3deb1acba7ce278f77",
+      "bytes": 4383
     }
   ],
   "dependency": {
@@ -58,13 +58,15 @@
     "M": "toggle sound",
     "S": "download NFH_<tokenId>_<type>.png",
     "F": "toggle fullscreen",
-    "D": "download NFH_<tokenId>_<type>.md as inert narrative data"
+    "D": "download NFH_<tokenId>_<type>.md as an inert, MCP-ready agent-lineage bootstrap"
   },
   "invariants": [
     "No network request in the portrait engine or runtime wrapper",
     "No Math.random in the canonical portrait engine",
     "Space never changes the token seed or traits",
     "Audio begins only after a user gesture",
-    "Downloads occur only in the client"
+    "Downloads occur only in the client",
+    "Canonical MCP and Skill URLs are inert Markdown data; connection requires explicit operator consent",
+    "Public profile copies are non-authoritative instances; canonical control follows the onchain owner and active delegate"
   ]
 }

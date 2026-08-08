@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - run: npm ci --omit=optional
       - run: npm run verify:release-dependencies
+      - run: npm run build:art
+      - run: git diff --exit-code -- fixtures/onchain-art
       - run: npm test
       - uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1
       - run: forge test

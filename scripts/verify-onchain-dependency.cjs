@@ -11,7 +11,10 @@ const {
   toUtf8Bytes
 } = require("ethers");
 
-const lockPath = path.resolve(__dirname, "..", "..", "onchain-dependency-lock.json");
+const standaloneLockPath = path.resolve(__dirname, "..", "onchain-dependency-lock.json");
+const lockPath = fs.existsSync(standaloneLockPath)
+  ? standaloneLockPath
+  : path.resolve(__dirname, "..", "..", "onchain-dependency-lock.json");
 const dependencyLock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
 const dependencyKey = encodeBytes32String(dependencyLock.dependency);
 const registryABI = [

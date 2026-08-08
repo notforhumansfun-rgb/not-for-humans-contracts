@@ -5,11 +5,21 @@ const { keccak256, sha256, toUtf8Bytes } = require("ethers");
 
 const solidityRoot = path.resolve(__dirname, "..");
 const projectRoot = path.resolve(solidityRoot, "..", "..");
-const sitePath = path.join(projectRoot, "03-PRODUCTION", "site", "sepolia", "index.html");
-const wrapperPath = path.join(projectRoot, "03-PRODUCTION", "art", "onchain-runtime-wrapper.js");
-const outputRoot = path.join(projectRoot, "04-SMART-CONTRACT", "artifacts", "onchain-art");
-const lockPath = path.join(projectRoot, "04-SMART-CONTRACT", "onchain-dependency-lock.json");
-const gunzipPath = path.join(projectRoot, "03-PRODUCTION", "art", "gunzipScripts-0.0.1.base64.txt");
+const monorepoSitePath = path.join(projectRoot, "03-PRODUCTION", "site", "sepolia", "index.html");
+const standalone = !fs.existsSync(monorepoSitePath);
+const sitePath = monorepoSitePath;
+const wrapperPath = standalone
+  ? path.join(solidityRoot, "art", "onchain-runtime-wrapper.js")
+  : path.join(projectRoot, "03-PRODUCTION", "art", "onchain-runtime-wrapper.js");
+const outputRoot = standalone
+  ? path.join(solidityRoot, "fixtures", "onchain-art")
+  : path.join(projectRoot, "04-SMART-CONTRACT", "artifacts", "onchain-art");
+const lockPath = standalone
+  ? path.join(solidityRoot, "onchain-dependency-lock.json")
+  : path.join(projectRoot, "04-SMART-CONTRACT", "onchain-dependency-lock.json");
+const gunzipPath = standalone
+  ? path.join(solidityRoot, "fixtures", "gunzipScripts-0.0.1.base64.txt")
+  : path.join(projectRoot, "03-PRODUCTION", "art", "gunzipScripts-0.0.1.base64.txt");
 const chunkBytes = 23_000;
 
 function hash(bytes) {
@@ -40,11 +50,24 @@ function split(buffer) {
 }
 
 function main() {
-  const html = fs.readFileSync(sitePath, "utf8");
+  const html = standalone ? null : fs.readFileSync(sitePath, "utf8");
   const wrapper = fs.readFileSync(wrapperPath, "utf8").trim() + "\n";
-  const engine = extractEngine(html);
+  const engine = standalone
+    ? fs.readFileSync(path.join(solidityRoot, "fixtures", "onchain-art", "nfh-art-engine.js"), "utf8")
+    : extractEngine(html);
   const runtime = Buffer.from(`${engine}\n${wrapper}`, "utf8");
+  const runtimeText = runtime.toString("utf8");
   assert.doesNotMatch(runtime.toString("utf8"), /<\/script/i, "runtime cannot close its containing script tag");
+  assert.doesNotMatch(
+    runtimeText,
+    /fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon\s*\(|importScripts\s*\(/,
+    "token runtime cannot make network requests"
+  );
+  assert.match(runtimeText, /nfh_mcp: "https:\/\/mcp\.notforhumans\.fun\/mcp"/, "D profile must advertise the canonical MCP");
+  assert.match(runtimeText, /default_authority: "observe"/, "D profile must default to observe-only authority");
+  assert.match(runtimeText, /connection_policy: "explicit-operator-consent"/, "D profile must require explicit connection consent");
+  assert.match(runtimeText, /runtime_copy_policy: "public-multiple-instances"/, "D profile must permit public runtime instances");
+  assert.match(runtimeText, /canonical_authority_source: "onchain-owner-and-active-delegate"/, "D profile must bind canonical authority to chain state");
   const chunks = split(runtime);
   const dependencyLock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
 
@@ -77,14 +100,16 @@ function main() {
       M: "toggle sound",
       S: "download NFH_<tokenId>_<type>.png",
       F: "toggle fullscreen",
-      D: "download NFH_<tokenId>_<type>.md as inert narrative data"
+      D: "download NFH_<tokenId>_<type>.md as an inert, MCP-ready agent-lineage bootstrap"
     },
     invariants: [
       "No network request in the portrait engine or runtime wrapper",
       "No Math.random in the canonical portrait engine",
       "Space never changes the token seed or traits",
       "Audio begins only after a user gesture",
-      "Downloads occur only in the client"
+      "Downloads occur only in the client",
+      "Canonical MCP and Skill URLs are inert Markdown data; connection requires explicit operator consent",
+      "Public profile copies are non-authoritative instances; canonical control follows the onchain owner and active delegate"
     ]
   };
   fs.writeFileSync(path.join(outputRoot, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
