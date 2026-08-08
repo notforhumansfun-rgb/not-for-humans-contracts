@@ -327,6 +327,29 @@ contract NFHSecurityTest is Test {
         token.mintFromClaim(operator, agent, operator, MANIFEST, STATEMENT, publicAllocation);
     }
 
+    function test_protocolRoleFreezeRejectsSingleEOAOwner() public {
+        NFHToken eoaOwned =
+            new NFHToken(operator, operator, address(renderer), address(0), "data:application/json,{}");
+        NFHClaimMinter eoaMinter = new NFHClaimMinter(operator, address(eoaOwned), STATEMENT);
+        NFHAgentState eoaState = new NFHAgentState(address(eoaOwned));
+
+        vm.startPrank(operator);
+        eoaOwned.grantRole(eoaOwned.MINTER_ROLE(), address(eoaMinter));
+        eoaOwned.grantRole(eoaOwned.STATE_ROLE(), address(eoaState));
+        vm.expectRevert();
+        eoaOwned.freezeProtocolRoles(address(eoaMinter), address(eoaState));
+        vm.stopPrank();
+    }
+
+    function test_walletSpecificQuotaOverrideSurfaceDoesNotExist() public {
+        (bool success,) = address(token).call(
+            abi.encodeWithSignature("setWalletClaimLimitOverride(address,uint256,uint256)", operator, 10, 10)
+        );
+        assertFalse(success);
+        assertEq(token.walletClaimMinted(operator), 0);
+        assertEq(token.walletMinted(operator), 0);
+    }
+
     function _claim(
         address claimOperator,
         address claimRecipient,

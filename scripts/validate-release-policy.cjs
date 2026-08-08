@@ -52,7 +52,9 @@ assert(
 assert(release.hard_gated_tail === false, "community credentials must not strand a hard-gated tail");
 assert(policy.platform_composability.art_blocks.contract_dependency === false, "NFH must not depend on Art Blocks contracts");
 assert(policy.platform_composability.art_blocks.affiliation_claim === false, "NFH must not imply Art Blocks affiliation");
-assert(policy.art_seed.status.startsWith("implemented_local_candidate"), "future-block seed status must reflect the implemented candidate");
+assert(policy.art_seed.status.startsWith("implemented_and_first_party_disclosed"), "future-block seed status must reflect the implemented and disclosed candidate");
+assert(policy.art_seed.required_mainnet_controls.includes("Two independently operated finalizers"), "future-block seed policy must require independent finalizers");
+assert(policy.art_seed.security_boundary.includes("not a VRF or perfect randomness"), "future-block seed policy must disclose its randomness limit");
 
 const token = read("04-SMART-CONTRACT/solidity/src/NFHToken.sol");
 for (const [name, value] of [
@@ -132,8 +134,8 @@ requireText(agentState, "MissingActionHash", "NFHAgentState");
 requireText(agentState, "consent.permissions != PERMISSION_INTERACT", "NFHAgentState");
 
 const faq = json("03-PRODUCTION/site/api/faq.json");
-assert(faq.items.length === 10, "canonical FAQ must contain 10 focused items");
-for (const id of ["agent-census", "agent-file-download", "launch-status"]) {
+assert(faq.items.length === 15, "canonical FAQ must contain 15 focused items");
+for (const id of ["agent-census", "agent-file-download", "funded-agent-wallet", "sepolia-agent-trade", "launch-status"]) {
   assert(faq.items.some((item) => item.id === id), `canonical FAQ is missing ${id}`);
 }
 assert(!faq.items.some((item) => item.id === "tokenworks-fwa"), "canonical FAQ must omit the removed TokenWorks/FWA question");
@@ -149,7 +151,7 @@ assert(tokenworks.royalty_boundary.direct_deposits_enabled === false, "TokenWork
 assert(tokenworks.wrapper_workaround === "rejected", "wrapped-NFH workaround must remain rejected");
 
 const agentCard = json("03-PRODUCTION/site/.well-known/agent-card.json");
-assert(agentCard.protocolVersion === "0.7.0", "agent card must expose protocol v0.7.0");
+assert(agentCard.protocolVersion === "0.8.1", "agent card must expose protocol v0.8.1");
 assert(agentCard.capabilities.originStream === true, "agent card must expose the canonical Origin Stream");
 assert(agentCard.previewUrl === "https://notforhumans.fun/sepolia/", "agent card must expose the public Sepolia preview route");
 assert(agentCard["x-release-policy"].publicClaimsOpenAtLaunch === true, "agent card must expose continuous public claims");
@@ -163,8 +165,8 @@ assert(policy.platform_composability.erc8257.standard_status === "draft", "relea
 assert(policy.platform_composability.erc8257.onchain_registration === false, "release policy must keep ERC-8257 registration disabled");
 
 const openapi = json("03-PRODUCTION/site/api/openapi.json");
-assert(openapi.info.version === "0.7.0-preview", "OpenAPI description must expose v0.7.0 preview");
-assert(openapi["x-mcp"].censusTools.length === 3, "OpenAPI description must expose the Census and Origin Stream tools");
+assert(openapi.info.version === "0.8.1-preview", "OpenAPI description must expose v0.8.1 preview");
+assert(openapi["x-mcp"].censusTools.length === 4, "OpenAPI description must expose the Census, Origin Stream, and public-claim tools");
 assert(!Object.keys(openapi.paths).some((path) => path === "/api/market/{action}" || path === "/api/census/receipts"), "OpenAPI must not advertise unimplemented REST write paths");
 assert(Object.keys(openapi.paths).every((path) => path.endsWith(".json") || path === "/api/marketplace.php"), "OpenAPI paths must describe real static JSON files or the read-only marketplace feed");
 assert(Object.entries(openapi.paths).every(([, operations]) => Object.keys(operations).every((method) => method === "get")), "OpenAPI must expose GET-only paths");

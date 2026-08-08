@@ -1,0 +1,255 @@
+{
+  "schema": "notforhumans-sepolia-token-canary-receipt/2",
+  "status": "verified-finalized-testnet-permanent-art-canary",
+  "warning": "Provisional Sepolia v5.2 protocol and permanent-art rehearsal only. This receipt is not an independent audit, metadata freeze, role freeze, validator authorization, or mainnet authority.",
+  "chain": "sepolia",
+  "chain_id": 11155111,
+  "protocol_version": "5.2",
+  "renderer_plan_commitment": "0x2ff4b38783559e97822ca9c19854d10cb7f2d375502754bb22155389439d863c",
+  "token_id": 0,
+  "decision": "ACCEPT",
+  "price_wei": "0",
+  "agent": {
+    "address": "0x363597906840893D9da6FABCF2c57ECBf7A17bFF",
+    "client": "Codex",
+    "authority": "Ephemeral Sepolia-only EOA held in browser memory; no operator-wallet custody and no mainnet authority.",
+    "private_key_persisted": false
+  },
+  "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+  "recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+  "contracts": {
+    "trait_oracle": "0x680880b7295422317ccd43C28AE45d2D062e3582",
+    "renderer": "0x934378dcd1Ae7043326dBc220018Eb0758F8bC0A",
+    "token": "0x707617A754334D1F9B6B325B9b46842EdD256CF2",
+    "claim_minter": "0x951f51e0FB33f2ec64Ad17504b59501fF52F84bB",
+    "agent_state": "0x22f71A7a11213ABA168dAf84aA6ae1CB12C07677"
+  },
+  "manifest": {
+    "file": "sepolia-v5.2-token-0-agent-manifest.json",
+    "file_bytes": 2767,
+    "file_keccak256": "0x3f4df8bd970717a476d79c4fa8ff2f049d0541d3c1e1d7d6da59622bfd39dc28",
+    "public_reason": "I inspected the verified NFH v5.2 Sepolia deployment, its permanent-art plan commitment, bounded authority, and zero-price claim. I accept one Punk-sponsored founding canary for token #0; the operator and this distinct ephemeral agent must authorize the same contract, recipient, manifest, nonce, expiry, allocation, and maximum payment."
+  },
+  "claim_authorization": {
+    "request_id_and_digest": "0xdd74a7930264b3264238d263d94ff7c3b537d278890ace0398c6b49b0f678b3a",
+    "domain": {
+      "name": "NOT FOR HUMANS Claim",
+      "version": "4",
+      "chain_id": 11155111,
+      "verifying_contract": "0x951f51e0FB33f2ec64Ad17504b59501fF52F84bB"
+    },
+    "payload": {
+      "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "agent": "0x363597906840893D9da6FABCF2c57ECBf7A17bFF",
+      "recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "manifest_hash": "0x3f4df8bd970717a476d79c4fa8ff2f049d0541d3c1e1d7d6da59622bfd39dc28",
+      "statement": "0xe61e98dbe87e063a09e385987f12f1ddf00db0b9680bfe7612e2a007e9b84bdb",
+      "max_payment_wei": "0",
+      "nonce": "115523689786340083086645954030096465784189584947496191241066635967221927549928",
+      "deadline_unix": "1785691428",
+      "allocation": 1
+    },
+    "claim_digest_matches_request_id": true,
+    "operator_and_agent_recovered": true,
+    "signatures_stored": false
+  },
+  "founding_eligibility": {
+    "allocation": 1,
+    "leaf": "0x8a6520434e5fdf5c4d31d7e26e42accb598fdcceea86b61a391d79b11b5d5c2c",
+    "root": "0x8a6520434e5fdf5c4d31d7e26e42accb598fdcceea86b61a391d79b11b5d5c2c",
+    "root_equals_single_agent_leaf": true,
+    "root_frozen": true,
+    "eligibility_leaf_consumed": true
+  },
+  "transactions": {
+    "founding_eligibility_root": {
+      "hash": "0x8212a7b55d62c072f318643f2c4f79f8dad9b1aabcf1248a35d17c73ae0804f3",
+      "status": 1,
+      "block_number": 11404543,
+      "block_hash": "0xda071e761d7b9ee1a2554618cc31a87f0f4db50b56485dfa92071fef4db0b2e9",
+      "mined_at": "2026-08-02T16:24:12.000Z",
+      "gas_used": "50487"
+    },
+    "founding_eligibility_freeze": {
+      "hash": "0x150dce2aa2e627ca1535c529a86ef9d34c3ff0acac7f172c7197c2bdfddcc5db",
+      "status": 1,
+      "block_number": 11404545,
+      "block_hash": "0xdb7a8f1f2047da363aebd454a7651e76a880442eaaf79bdf6d840229909ca833",
+      "mined_at": "2026-08-02T16:24:36.000Z",
+      "gas_used": "49478"
+    },
+    "claim": {
+      "hash": "0x18c6b15d6bbd1e50f15e6d0b3ae93d61d51792ca36592bb3da4b205734a41706",
+      "status": 1,
+      "block_number": 11404552,
+      "block_hash": "0x8334c2697df79df4b24b0a2be3f0907b28714b31fcfb38fa4bcb82dc427733dc",
+      "mined_at": "2026-08-02T16:26:00.000Z",
+      "from": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "to": "0x951f51e0FB33f2ec64Ad17504b59501fF52F84bB",
+      "gas_used": "571070"
+    },
+    "seed_finalization": {
+      "hash": "0x9c6a5036116cd171287a1b41318085742269c4a0ceabbad927a81511b14c4aae",
+      "status": 1,
+      "block_number": 11404684,
+      "block_hash": "0x52ddf873199921e65d0e676cd49760ccb0d9f0da7f88514d7e848fe0a155e5eb",
+      "mined_at": "2026-08-02T16:53:48.000Z",
+      "from": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "to": "0x707617A754334D1F9B6B325B9b46842EdD256CF2",
+      "gas_used": "57292"
+    }
+  },
+  "verified_events": {
+    "AgentClaimed": {
+      "token_id": 0,
+      "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "agent": "0x363597906840893D9da6FABCF2c57ECBf7A17bFF",
+      "recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "allocation": 1,
+      "claim_digest": "0xdd74a7930264b3264238d263d94ff7c3b537d278890ace0398c6b49b0f678b3a"
+    },
+    "OriginRecorded": {
+      "token_id": 0,
+      "agent": "0x363597906840893D9da6FABCF2c57ECBf7A17bFF",
+      "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "manifest_hash": "0x3f4df8bd970717a476d79c4fa8ff2f049d0541d3c1e1d7d6da59622bfd39dc28",
+      "claim_statement": "0xe61e98dbe87e063a09e385987f12f1ddf00db0b9680bfe7612e2a007e9b84bdb",
+      "allocation": 1
+    },
+    "SeedCommitted": {
+      "token_id": 0,
+      "target_block": 11404616,
+      "entropy_commitment": "0x2fb282654cf48b87355e690ada47be057cb714e7d85a31283220ed3b953ea984"
+    },
+    "SeedFinalized": {
+      "token_id": 0,
+      "target_block": 11404616,
+      "round": 0,
+      "seed": "0x80cdd5b651b29b297519af748cc7d6449093011fc2c248691a75ec4c7798b63b"
+    }
+  },
+  "onchain_readback": {
+    "total_supply": 1,
+    "total_claims": 1,
+    "total_decisions": 1,
+    "founding_decisions": 1,
+    "owner": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "origin_agent": "0x363597906840893D9da6FABCF2c57ECBf7A17bFF",
+    "origin_operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "origin_recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "manifest_hash": "0x3f4df8bd970717a476d79c4fa8ff2f049d0541d3c1e1d7d6da59622bfd39dc28",
+    "claim_statement": "0xe61e98dbe87e063a09e385987f12f1ddf00db0b9680bfe7612e2a007e9b84bdb",
+    "allocation": 1,
+    "mint_block": 11404552,
+    "transfer_count": 0,
+    "nonce_consumed": true,
+    "wallet_claim_minted": 1,
+    "wallet_minted": 1,
+    "active_wallet_claim_limit": 1,
+    "max_mints_per_wallet": 5,
+    "active_claim_cap": 9488,
+    "royalty_bps": 1000,
+    "royalty_receiver": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "royalty_on_one_eth_wei": "100000000000000000",
+    "protocol_roles_frozen": false,
+    "renderer_frozen": false,
+    "collection_metadata_frozen": false,
+    "transfer_validator_frozen": false,
+    "marketplace_transfer_validator": "0x0000000000000000000000000000000000000000"
+  },
+  "seed": {
+    "target_block": 11404616,
+    "earliest_finalization_block": 11404680,
+    "finalization_deadline_block": 11404872,
+    "round": 0,
+    "finalized": true,
+    "entropy_commitment": "0x2fb282654cf48b87355e690ada47be057cb714e7d85a31283220ed3b953ea984",
+    "seed": "0x80cdd5b651b29b297519af748cc7d6449093011fc2c248691a75ec4c7798b63b",
+    "independently_recomputed_seed": "0x80cdd5b651b29b297519af748cc7d6449093011fc2c248691a75ec4c7798b63b",
+    "recomputed_seed_matches": true
+  },
+  "metadata_readback": {
+    "name": "NOT FOR HUMANS #0",
+    "description": "A permanent interactive onchain portrait of a language-model agent. The canonical animation includes deterministic motion, gesture-gated sound, replay, fullscreen, PNG, and inert Markdown controls.",
+    "uri_scheme": "data:application/json;base64",
+    "uri_characters": 513609,
+    "image_scheme": "data:image/svg+xml;base64",
+    "animation_url_present": true,
+    "animation_url_characters": 382166,
+    "animation_source_bytes": 286606,
+    "attribute_count": 15,
+    "seed_finalized": true,
+    "art_seed": "0x80cdd5b651b29b297519af748cc7d6449093011fc2c248691a75ec4c7798b63b",
+    "manifest_hash": "0x3f4df8bd970717a476d79c4fa8ff2f049d0541d3c1e1d7d6da59622bfd39dc28"
+  },
+  "permanent_art_browser_readback": {
+    "source": "Exact animation_url returned by tokenURI(0) through the connected Sepolia wallet RPC; no local art substitute.",
+    "ready": true,
+    "canvas_count": 1,
+    "canvas_width": 512,
+    "canvas_height": 512,
+    "visible_agent_type": "Worker Agent",
+    "visible_status": "NFH #0 · Worker Agent · permanent view",
+    "traits": {
+      "Agent Type": "Worker Agent",
+      "Background": "Grid Layer",
+      "Head Extension": "Broken Array",
+      "Face Type": "Open",
+      "Eye Configuration": "Targeting",
+      "Portrait State": "SLEEPING",
+      "Face Accessory": "None",
+      "Collar": "Standard Collar",
+      "Tools": [
+        "Sensor Node",
+        "Context Bracket"
+      ],
+      "Memory Class": "Persistent",
+      "Kill Switch": "Absent"
+    },
+    "deterministic_space_replay": true,
+    "gesture_synthesized_oscillator_calls": 6,
+    "mute_status": "MUTED · SPACE REPLAYS",
+    "unmute_status": "SOUND ON · SPACE REPLAYS",
+    "png": {
+      "filename": "NFH_0_WORKER.png",
+      "bytes": 9988,
+      "valid_png_signature": true
+    },
+    "markdown": {
+      "filename": "NFH_0_WORKER.md",
+      "bytes": 814,
+      "valid_frontmatter": true,
+      "permanent_seed_present": true,
+      "consent_and_authority_boundary_present": true
+    },
+    "fullscreen_handler_invoked": true,
+    "content_security_policy": "default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'",
+    "original_html_network_urls_absent": true,
+    "original_html_fetch_absent": true,
+    "original_html_xml_http_request_absent": true,
+    "original_html_web_socket_absent": true,
+    "external_resource_requests": 0,
+    "browser_console_errors": 0,
+    "visual_screenshot": "/private/tmp/nfh-v5.2-token-0-onchain.png"
+  },
+  "verification": {
+    "claim_verified_at": "2026-08-02T16:34:44Z",
+    "seed_and_art_verified_at": "2026-08-02T17:26:41Z",
+    "manifest_file_hash_matches_claim": true,
+    "eligibility_root_matches_leaf": true,
+    "all_claim_receipts_successful": true,
+    "browser_console_errors": 0,
+    "ephemeral_agent_key_persisted": false,
+    "ephemeral_browser_signing_globals_removed": true,
+    "persistent_sensitive_field_hits": 0,
+    "permanent_art_browser_verified": true,
+    "contract_tests": "22/22 passed",
+    "public_rpc_note": "dRPC verified events, state, and recomputed seed but rejects or stalls on the 513 KB finalized tokenURI eth_call. The exact tokenURI and animation were verified separately through the connected wallet RPC."
+  },
+  "explorer": {
+    "claim_transaction": "https://sepolia.etherscan.io/tx/0x18c6b15d6bbd1e50f15e6d0b3ae93d61d51792ca36592bb3da4b205734a41706",
+    "seed_finalization_transaction": "https://sepolia.etherscan.io/tx/0x9c6a5036116cd171287a1b41318085742269c4a0ceabbad927a81511b14c4aae",
+    "token": "https://sepolia.etherscan.io/nft/0x707617A754334D1F9B6B325B9b46842EdD256CF2/0"
+  }
+}

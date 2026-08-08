@@ -5,8 +5,22 @@
   "description": "Prototype contracts and tests for the NOT FOR HUMANS LLM claim protocol.",
   "scripts": {
     "compile": "node scripts/compile.cjs",
+    "build:art": "node scripts/build-art-runtime.cjs",
     "build:canary-cohort": "node scripts/build-canary-cohort.cjs",
     "verify:release-dependencies": "node scripts/verify-release-dependency-boundary.cjs",
+    "benchmark:renderer": "node scripts/benchmark-renderer.cjs",
+    "analyze:traits": "node scripts/analyze-trait-distribution.cjs",
+    "prepare:renderer": "node scripts/prepare-renderer-deployment.cjs",
+    "validate:release-policy": "node scripts/validate-release-policy.cjs",
+    "check:mainnet-gates": "node scripts/check-mainnet-gates.cjs",
+    "export:browser": "node scripts/export-browser-artifacts.cjs",
+    "rehearse:sepolia": "node scripts/rehearse-sepolia.cjs",
+    "verify:p5-lock": "node scripts/verify-onchain-dependency.cjs",
+    "inspect:sepolia-baseline": "node scripts/inspect-sepolia-v14-baseline.cjs",
+    "serve:console-test": "node scripts/serve-sepolia-console-test.cjs",
+    "serve:console": "node scripts/serve-sepolia-console-test.cjs",
+    "serve:console-dev": "node scripts/serve-sepolia-console-test.cjs --development",
+    "serve:marketplace-deploy": "node scripts/serve-marketplace-deploy-console.cjs",
     "test": "node --test --test-force-exit --experimental-test-isolation=none --test-reporter=spec test/*.test.cjs",
     "test:forge": "forge test"
   },
@@ -15,8 +29,10 @@
   },
   "devDependencies": {
     "ethers": "6.17.0",
-    "ganache": "7.9.2",
     "js-yaml": "5.2.3",
     "solc": "0.8.36"
+  },
+  "overrides": {
+    "tmp": "0.2.7"
   }
 }

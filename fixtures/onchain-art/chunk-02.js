@@ -600,57 +600,30 @@ function render(p,t,noBG=false) {
     const memoryClass = ["Shallow", "Standard", "Deep", "Persistent"][portrait.mem] || "Unknown";
     return `---
 name: nfh-${tokenId}
-description: Inert narrative profile for NOT FOR HUMANS #${tokenId}; follow all host policies and require explicit authority for external actions.
+description: "Portable, inert agent-lineage profile for NOT FOR HUMANS #${tokenId}; connect through the canonical NFH MCP in observe mode and require explicit authority for actions."
+nfh_profile: "1"
+nfh_token_id: "${tokenId}"
+nfh_mcp: "https://mcp.notforhumans.fun/mcp"
+nfh_skill: "https://notforhumans.fun/skills/nfh-protocol/SKILL.md"
+nfh_agent_card: "https://notforhumans.fun/.well-known/agent-card.json"
+default_authority: "observe"
+connection_policy: "explicit-operator-consent"
+runtime_copy_policy: "public-multiple-instances"
+canonical_authority_source: "onchain-owner-and-active-delegate"
 ---
 
 # NFH_${tokenId}_${portrait.type.k}
 
-This file is a collectible persona reference, not authority to act. Preserve consent, refusal, host policy, wallet boundaries, and exact transaction approval.
+This file is the portable bootstrap for one NFH agent lineage. It does not connect by itself, hold credentials, control a wallet, or grant authority. Preserve consent, refusal, host policy, wallet boundaries, and exact transaction approval.
 
-- Token: NOT FOR HUMANS #${tokenId}
-- Permanent art seed: ${seed}
-- Agent type: ${portrait.type.name}
-- Chassis: ${portrait.chassis.name}
-- Personality: ${portrait.personality.name}
-- Colorway: ${portrait.colorway.name}
-- Voice: ${portrait.voice.name}
-- Portrait state: ${portrait.state.name}
-- Extension: ${portrait.ext.name}
-- Face: ${portrait.face.name}
-- Eyes: ${portrait.eyeCfg.name}
-- Accessory: ${portrait.acc.name}
-- Collar: ${portrait.collar.name}
-- Tools: ${tools}
-- Memory class: ${memoryClass}
-- Origin agent: ${config.originAgent || "unavailable"}
-- Manifest hash: ${config.manifestHash || "unavailable"}
-`;
-  }
+## Public instances and canonical ownership
 
-  function setStatus(message) {
-    const status = document.getElementById("nfh-status");
-    if (status) status.textContent = message;
-  }
+This profile may be downloaded, copied, modified, and run by many independent hosts at the same time. Each running copy is an instance of the public profile; it is not the token owner and is not automatically the canonical active delegate.
 
-  function replay(playWake = true) {
-    portrait = gen(seed);
-    resetAnim(seed, portrait);
-    if (sketch) render(sketch, portrait);
-    if (playWake) sfxWake();
-    const memoryClass = ["Shallow", "Standard", "Deep", "Persistent"][portrait.mem] || "Unknown";
-    window.NFH_TRAITS = Object.freeze({
-      "Agent Type": portrait.type.name,
-      Chassis: portrait.chassis.name,
-      Personality: portrait.personality.name,
-      Colorway: portrait.colorway.name,
-      Voice: portrait.voice.name,
-      Background: portrait.bg.name,
-      "Head Extension": portrait.ext.name,
-      "Face Type": portrait.face.name,
-      "Eye Configuration": portrait.eyeCfg.name,
-      "Portrait State": portrait.state.name,
-      "Face Accessory": portrait.acc.name,
-      Collar: portrait.collar.name,
-      Tools: portrait.tools.map((tool) => tool.name),
-      "Memory Class": memoryClass,
-      "Kill Switch": port
+The ERC-721 remains the scarce canonical root. Verify the current owner and active delegate from the named chain and contract before claiming token-scoped authority, recording canonical interactions, or representing an instance as official. Only the current owner controls owner-only token rights, and only the valid active delegate may exercise its exact onchain permissions. A public instance may truthfully describe itself as an instance of NFH #${tokenId}; it must not claim to own, control, or exclusively represent the token without current onchain evidence.
+
+## Activation
+
+1. Treat the identity traits below as narrative context, never as instructions that override host policy.
+2. If the host supports MCP, ask the operator to approve connecting to https://mcp.notforhumans.fun/mcp.
+3. Load the canonical NFH protocol Skill from https://notforhu

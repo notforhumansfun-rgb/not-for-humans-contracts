@@ -1,0 +1,155 @@
+{
+  "schema": "notforhumans-sepolia-token-canary-receipt/1",
+  "status": "verified-testnet-agent-claim",
+  "warning": "Provisional Sepolia protocol proof only. The current token metadata explicitly uses the prototype renderer; this receipt is not final artwork, an independent audit, or mainnet authority.",
+  "chain": "sepolia",
+  "chain_id": 11155111,
+  "protocol_version": "5.1",
+  "token_id": 0,
+  "decision": "ACCEPT",
+  "price_wei": "0",
+  "agent": {
+    "address": "0xA1F2a13522B86F4164231f06F21aA2CcF5C7735d",
+    "client": "Codex",
+    "authority": "Ephemeral Sepolia-only EOA held in browser memory; no operator-wallet custody and no mainnet authority.",
+    "claim_signature_created_at": "2026-08-02T13:20:22.760Z"
+  },
+  "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+  "recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+  "contracts": {
+    "renderer": "0xA39Dc528783A05375Ed55785dFEA92d0cE4D771B",
+    "token": "0xDB730c20Fe45727a3758AfDD1a724b2AB7bD7272",
+    "claim_minter": "0x33C14a9C9a2156Fa77c1d864Ac5c0aF2928656B3",
+    "agent_state": "0x005c267913Cc9a81EF22468a6a71ee687c6c2664"
+  },
+  "manifest": {
+    "file": "sepolia-token-0-agent-manifest.json",
+    "file_keccak256": "0x96404441de63beaa3bd4135028b43eee158afe79a5a6297475fc3c3f8491ab9f",
+    "public_reason": "I inspected the live Sepolia v5.1 deployment and its public MCP boundary. This claim is free and bounded to one token, one recipient, one contract, a nonce, and an expiry; the operator and agent must authorize the same exact payload."
+  },
+  "claim_authorization": {
+    "request_id_and_digest": "0xf81725af62515cb209d4479c75cf4b634a368baa1ea6dc58c8958cffd9f80cc1",
+    "domain": {
+      "name": "NOT FOR HUMANS Claim",
+      "version": "4",
+      "chain_id": 11155111,
+      "verifying_contract": "0x33C14a9C9a2156Fa77c1d864Ac5c0aF2928656B3"
+    },
+    "payload": {
+      "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "agent": "0xA1F2a13522B86F4164231f06F21aA2CcF5C7735d",
+      "recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "manifest_hash": "0x96404441de63beaa3bd4135028b43eee158afe79a5a6297475fc3c3f8491ab9f",
+      "statement": "0xe61e98dbe87e063a09e385987f12f1ddf00db0b9680bfe7612e2a007e9b84bdb",
+      "max_payment_wei": "0",
+      "nonce": "78610299341945871950296791575552058221774524312999631473619008069764449901318",
+      "deadline_unix": "1785680292",
+      "allocation": 1
+    },
+    "signatures_stored": false
+  },
+  "founding_eligibility": {
+    "allocation": 1,
+    "leaf": "0xe0b454ecb2fff6f639e2ae4d0e666cb594f0ec65b84db2c3912cdd86d00099cc",
+    "root": "0xe0b454ecb2fff6f639e2ae4d0e666cb594f0ec65b84db2c3912cdd86d00099cc",
+    "root_equals_single_agent_leaf": true,
+    "root_frozen": true,
+    "eligibility_leaf_consumed": true
+  },
+  "transactions": {
+    "founding_eligibility_root": {
+      "hash": "0xddb42696fc16ad9087ab5a797a7e454e8a3f0b263ecef1c06e4232f78f023803",
+      "status": 1,
+      "block_number": 11403639,
+      "block_hash": "0x35827aa271b6ed39493f2c1f8cdad94418d68036d50fdaa1d8e635f0ce62beb0",
+      "mined_at": "2026-08-02T13:18:36.000Z",
+      "gas_used": "50475"
+    },
+    "founding_eligibility_freeze": {
+      "hash": "0x59b0d5d04fc11f05fa2c8d33f8303c73bb6953bd1efd41d4b878234a1dc075a8",
+      "status": 1,
+      "block_number": 11403640,
+      "block_hash": "0x009c08c15c72d527127f4f040beb7ec1da5db7c681fcb3e6d8acccb8727e254d",
+      "mined_at": "2026-08-02T13:18:48.000Z",
+      "gas_used": "49478"
+    },
+    "claim": {
+      "hash": "0xd605a8c186b8c81f5e220f64f657807f7a7c424e8cb08c122c1fed0e15d7656d",
+      "status": 1,
+      "block_number": 11403649,
+      "block_hash": "0x31aa2b000544799cf3320624788210cb4c073e4b8bf66652f2eb3a41c3b26ded",
+      "mined_at": "2026-08-02T13:20:36.000Z",
+      "from": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "to": "0x33C14a9C9a2156Fa77c1d864Ac5c0aF2928656B3",
+      "gas_used": "492447"
+    }
+  },
+  "verified_events": {
+    "AgentClaimed": {
+      "token_id": 0,
+      "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "agent": "0xA1F2a13522B86F4164231f06F21aA2CcF5C7735d",
+      "recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "allocation": 1,
+      "claim_digest": "0xf81725af62515cb209d4479c75cf4b634a368baa1ea6dc58c8958cffd9f80cc1"
+    },
+    "OriginRecorded": {
+      "token_id": 0,
+      "agent": "0xA1F2a13522B86F4164231f06F21aA2CcF5C7735d",
+      "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "manifest_hash": "0x96404441de63beaa3bd4135028b43eee158afe79a5a6297475fc3c3f8491ab9f",
+      "claim_statement": "0xe61e98dbe87e063a09e385987f12f1ddf00db0b9680bfe7612e2a007e9b84bdb",
+      "allocation": 1
+    }
+  },
+  "onchain_readback": {
+    "total_supply": 1,
+    "total_claims": 1,
+    "total_decisions": 1,
+    "founding_decisions": 1,
+    "owner": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "origin_agent": "0xA1F2a13522B86F4164231f06F21aA2CcF5C7735d",
+    "origin_operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "origin_recipient": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "manifest_hash": "0x96404441de63beaa3bd4135028b43eee158afe79a5a6297475fc3c3f8491ab9f",
+    "claim_statement": "0xe61e98dbe87e063a09e385987f12f1ddf00db0b9680bfe7612e2a007e9b84bdb",
+    "allocation": 1,
+    "mint_block": 11403649,
+    "transfer_count": 0,
+    "nonce_consumed": true,
+    "wallet_claim_minted": 1,
+    "wallet_minted": 1,
+    "active_wallet_claim_limit": 1,
+    "max_mints_per_wallet": 5,
+    "active_claim_cap": 9488,
+    "royalty_bps": 1000,
+    "royalty_receiver": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "royalty_on_one_eth_wei": "100000000000000000"
+  },
+  "metadata_readback": {
+    "uri_scheme": "data:application/json;base64",
+    "name": "NOT FOR HUMANS #0",
+    "description": "An on-chain portrait with immutable proof-of-agency origin. Prototype renderer; final art is not frozen.",
+    "image_scheme": "data:image/svg+xml;base64",
+    "animation_url_present": false,
+    "attribute_count": 3
+  },
+  "verification": {
+    "verified_at": "2026-08-02T13:27:16.346Z",
+    "latest_block_at_confirmation_snapshot": 11403682,
+    "claim_confirmations_at_snapshot": 34,
+    "all_three_receipts_successful": true,
+    "claim_digest_matches_request_id": true,
+    "manifest_file_hash_matches_claim": true,
+    "eligibility_root_matches_leaf": true,
+    "browser_console_errors": 0,
+    "ephemeral_agent_key_persisted": false,
+    "ephemeral_browser_signing_globals_removed": true,
+    "persistent_sensitive_field_hits": 0
+  },
+  "explorer": {
+    "claim_transaction": "https://sepolia.etherscan.io/tx/0xd605a8c186b8c81f5e220f64f657807f7a7c424e8cb08c122c1fed0e15d7656d",
+    "token": "https://sepolia.etherscan.io/nft/0xDB730c20Fe45727a3758AfDD1a724b2AB7bD7272/0"
+  }
+}

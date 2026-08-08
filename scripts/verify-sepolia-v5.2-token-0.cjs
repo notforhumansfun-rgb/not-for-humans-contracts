@@ -250,7 +250,11 @@ async function main() {
       animation = parseDataUri(metadata.animation_url, "data:text/html;base64,");
       assert.ok(animation.includes("Content-Security-Policy"));
       assert.ok(animation.includes("connect-src 'none'"));
-      assert.ok(!/https?:\/\//i.test(animation), "animation has no network URL");
+      assert.ok(animation.includes('nfh_mcp: "https://mcp.notforhumans.fun/mcp"'), "D profile advertises canonical MCP");
+      assert.ok(
+        !/fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon\s*\(|importScripts\s*\(/.test(animation),
+        "animation has no network-capable API"
+      );
       assert.ok(animation.includes("window.__NFH_READY__ = true"));
       for (const control of ['key === " "', 'key === "m"', 'key === "s"', 'key === "d"', 'key === "f"']) {
         assert.ok(animation.includes(control), `animation control ${control}`);
@@ -320,7 +324,13 @@ async function main() {
       animation_url_present: Boolean(metadata.animation_url),
       animation_bytes: animation ? Buffer.byteLength(animation) : 0,
       embedded_controls_verified: Boolean(animation),
-      network_urls_absent: animation ? !/https?:\/\//i.test(animation) : null
+      connect_src_none: animation ? animation.includes("connect-src 'none'") : null,
+      network_apis_absent: animation
+        ? !/fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon\s*\(|importScripts\s*\(/.test(animation)
+        : null,
+      mcp_ready_d_profile_present: animation
+        ? animation.includes('nfh_mcp: "https://mcp.notforhumans.fun/mcp"')
+        : null
     } : {
       skipped: true,
       reason: "Set NFH_SKIP_TOKEN_URI=1 when the selected public RPC rejects the 513 KB finalized tokenURI; verify the exact URI through a capable RPC/browser separately."
