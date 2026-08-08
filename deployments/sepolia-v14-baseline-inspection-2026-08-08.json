@@ -1,0 +1,60 @@
+{
+  "schema": "notforhumans-sepolia-baseline-inspection/1",
+  "status": "verified-read-only-baseline",
+  "inspectedAt": "2026-08-08T14:58:45.376Z",
+  "chainId": 11155111,
+  "providers": [
+    "https://ethereum-sepolia-rpc.publicnode.com",
+    "https://rpc.sepolia.ethpandaops.io"
+  ],
+  "checkpoint": {
+    "number": 11445922,
+    "hash": "0x3a968266a7a71603ec097e791f079df4f4148c47c5a046c7b5db346d0971cde6",
+    "tag": "common-finalized"
+  },
+  "baseline": {
+    "artifactVersion": 14,
+    "protocolVersion": "5.2"
+  },
+  "nextCandidate": {
+    "artifactVersion": 15,
+    "contractBuild": "v5.2-sepolia-security-remediation-v15-2026-08-08"
+  },
+  "codeHashes": {
+    "token": "0x5307c9deedb24a037b087bc736a63fd3720c30b1e2a194553afd72a4dacbb7be",
+    "minter": "0xa574a0fa86412d1f0b8ccfa104999e7a99368c967316b012b7d3b766ec89a9cf",
+    "state": "0x5459de0f4a431e69202f68a70ae5f537459e56b85d3c53be3a092b7e10e04121",
+    "marketplace": "0xeb423502236d0d676f2e30e9ee6378ac5a67d8906f54eab6d954b4f7321e9a97",
+    "weth": "0xc864e10689f2da18833652a3b075d43106e87f0f90d95ee64f6f0b33bc026083"
+  },
+  "readback": {
+    "administrator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "token": "0xF1f2ea07cA0A4276CcEb6c292714B7D7c28FE04A",
+    "minter": "0xAC25EE6D90140D0C15d7fDE1FfcB1D456D0BCf4e",
+    "state": "0x809813A4f8c9078143EAcF93AbEE72Ee8D306Ece",
+    "marketplace": "0xda4a149BDC5243BeAcd82E07ad5715BE91B572c1",
+    "weth": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+    "tokenZeroOwner": "0x449e8c70F69b418c45Cb4176a6b0D01C1A9b1C57",
+    "totalSupply": 2,
+    "totalClaims": 2,
+    "totalDecisions": 4,
+    "transferCount": 4,
+    "royaltyBps": 1000,
+    "transferValidator": "0x0000000000000000000000000000000000000000",
+    "protocolRolesFrozen": false,
+    "rendererFrozen": false,
+    "collectionMetadataFrozen": false,
+    "transferValidatorFrozen": false,
+    "activeListing": false,
+    "activeConfiguredBuyerOffer": false,
+    "marketplaceSettledToConfiguredBuyer": true,
+    "automaticExecutionAuthorized": false
+  },
+  "bootstrapTransaction": {
+    "hash": "0x76f2f3d1f8a9e0407d26c3f8d4cdea7afc78d23a3eee894c241b120c9e3aa8bf",
+    "status": 1,
+    "blockNumber": 11443897,
+    "blockHash": "0xa5ca82c05f677537f32d20b87bcee1f8fb1c4f53970f85b458aa1f0900467613"
+  },
+  "scope": "Read-only historical artifact-v14 baseline inspection. This is not artifact-v15 deployment evidence and authorizes no signing, transaction, contract deployment, automatic execution, or mainnet action."
+}

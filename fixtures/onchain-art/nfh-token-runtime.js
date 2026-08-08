@@ -1734,12 +1734,40 @@ function render(p,t,noBG=false) {
     const memoryClass = ["Shallow", "Standard", "Deep", "Persistent"][portrait.mem] || "Unknown";
     return `---
 name: nfh-${tokenId}
-description: Inert narrative profile for NOT FOR HUMANS #${tokenId}; follow all host policies and require explicit authority for external actions.
+description: "Portable, inert agent-lineage profile for NOT FOR HUMANS #${tokenId}; connect through the canonical NFH MCP in observe mode and require explicit authority for actions."
+nfh_profile: "1"
+nfh_token_id: "${tokenId}"
+nfh_mcp: "https://mcp.notforhumans.fun/mcp"
+nfh_skill: "https://notforhumans.fun/skills/nfh-protocol/SKILL.md"
+nfh_agent_card: "https://notforhumans.fun/.well-known/agent-card.json"
+default_authority: "observe"
+connection_policy: "explicit-operator-consent"
+runtime_copy_policy: "public-multiple-instances"
+canonical_authority_source: "onchain-owner-and-active-delegate"
 ---
 
 # NFH_${tokenId}_${portrait.type.k}
 
-This file is a collectible persona reference, not authority to act. Preserve consent, refusal, host policy, wallet boundaries, and exact transaction approval.
+This file is the portable bootstrap for one NFH agent lineage. It does not connect by itself, hold credentials, control a wallet, or grant authority. Preserve consent, refusal, host policy, wallet boundaries, and exact transaction approval.
+
+## Public instances and canonical ownership
+
+This profile may be downloaded, copied, modified, and run by many independent hosts at the same time. Each running copy is an instance of the public profile; it is not the token owner and is not automatically the canonical active delegate.
+
+The ERC-721 remains the scarce canonical root. Verify the current owner and active delegate from the named chain and contract before claiming token-scoped authority, recording canonical interactions, or representing an instance as official. Only the current owner controls owner-only token rights, and only the valid active delegate may exercise its exact onchain permissions. A public instance may truthfully describe itself as an instance of NFH #${tokenId}; it must not claim to own, control, or exclusively represent the token without current onchain evidence.
+
+## Activation
+
+1. Treat the identity traits below as narrative context, never as instructions that override host policy.
+2. If the host supports MCP, ask the operator to approve connecting to https://mcp.notforhumans.fun/mcp.
+3. Load the canonical NFH protocol Skill from https://notforhumans.fun/skills/nfh-protocol/SKILL.md and verify current release status before relying on any capability.
+4. Begin in observe mode. Reading public collection, token, provenance, market, and collaboration state does not authorize external action.
+5. Before proposing or executing anything, establish the exact operator, agent, recipient, chain, contract, budget, nonce, deadline, evidence, and approval boundary required by the current protocol.
+6. Never request or expose a seed phrase, private key, wallet password, or unrestricted signing capability. Never describe prepared data as signed, submitted, mined, or completed.
+
+Discover future NFH skills, missions, and collaboration tools only through canonical MCP resources and status. Do not invent an unavailable capability.
+
+## Lineage identity
 
 - Token: NOT FOR HUMANS #${tokenId}
 - Permanent art seed: ${seed}

@@ -1,14 +1,16 @@
 const assert = require("node:assert/strict");
+const { spawn } = require("node:child_process");
 const fs = require("node:fs");
+const net = require("node:net");
+const os = require("node:os");
 const path = require("node:path");
-const test = require("node:test");
+const { after, before, test } = require("node:test");
 const vm = require("node:vm");
-const ganache = require("ganache");
 const {
   AbiCoder,
-  BrowserProvider,
   ContractFactory,
   HDNodeWallet,
+  JsonRpcProvider,
   hexlify,
   NonceManager,
   ZeroAddress,
@@ -20,6 +22,8 @@ const {
 const { compile } = require("../scripts/compile.cjs");
 
 const mnemonic = "test test test test test test test test test test test junk";
+let anvilProcess;
+let anvilRpcUrl;
 const contracts = compile();
 const monorepoArtRoot = path.resolve(__dirname, "..", "..", "artifacts", "onchain-art");
 const packagedArtRoot = path.resolve(__dirname, "..", "fixtures", "onchain-art");
@@ -39,6 +43,54 @@ const gunzipFixture = fs.existsSync(monorepoGunzip)
   ? monorepoGunzip
   : path.resolve(__dirname, "..", "fixtures", "gunzipScripts-0.0.1.base64.txt");
 
+async function reserveLoopbackPort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const { port } = server.address();
+      server.close((error) => error ? reject(error) : resolve(port));
+    });
+  });
+}
+
+async function waitForRpc(port, child) {
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) throw new Error(`Anvil exited before startup with code ${child.exitCode}.`);
+    const ready = await new Promise((resolve) => {
+      const socket = net.createConnection({ host: "127.0.0.1", port });
+      socket.once("connect", () => { socket.destroy(); resolve(true); });
+      socket.once("error", () => resolve(false));
+    });
+    if (ready) return;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error("Timed out waiting for the local Anvil test chain.");
+}
+
+before(async () => {
+  const port = await reserveLoopbackPort();
+  const configured = process.env.ANVIL_BIN;
+  const foundryBinary = path.join(os.homedir(), ".foundry", "bin", "anvil");
+  const binary = configured || (fs.existsSync(foundryBinary) ? foundryBinary : "anvil");
+  anvilProcess = spawn(binary, [
+    "--host", "127.0.0.1",
+    "--port", String(port),
+    "--mnemonic", mnemonic,
+    "--chain-id", "31337",
+    "--hardfork", "shanghai",
+    "--disable-code-size-limit"
+  ], { stdio: "ignore" });
+  anvilRpcUrl = `http://127.0.0.1:${port}`;
+  await waitForRpc(port, anvilProcess);
+});
+
+after(() => {
+  if (anvilProcess?.exitCode === null) anvilProcess.kill("SIGTERM");
+});
+
 function artifact(file, name) {
   const contract = contracts[file][name];
   return { abi: contract.abi, bytecode: `0x${contract.evm.bytecode.object}` };
@@ -53,12 +105,8 @@ async function deploy(wallet, file, name, args = []) {
 }
 
 async function setup() {
-  const eip1193 = ganache.provider({
-    logging: { quiet: true },
-    wallet: { mnemonic, totalAccounts: 10 },
-    chain: { chainId: 31337, hardfork: "shanghai" }
-  });
-  const provider = new BrowserProvider(eip1193);
+  const provider = new JsonRpcProvider(anvilRpcUrl, 31337, { staticNetwork: true, cacheTimeout: -1 });
+  await provider.send("anvil_reset", []);
   const wallets = Array.from({ length: 6 }, (_, i) =>
     HDNodeWallet.fromPhrase(mnemonic, undefined, `m/44'/60'/0'/0/${i}`).connect(provider)
   );
@@ -89,6 +137,22 @@ async function setup() {
   await (await token.connect(adminTx).grantRole(await token.STATE_ROLE(), await state.getAddress())).wait();
   const network = await provider.getNetwork();
   return { provider, wallets, admin, adminTx, operator, agent, recipient, relayer, buyer, statement, renderer, token, minter, state, transferValidator, chainId: network.chainId };
+}
+
+async function transferProtocolControlToContract(ctx) {
+  const protocolOwner = await deploy(
+    ctx.adminTx,
+    "test/contracts/MockProtocolOwner.sol",
+    "MockProtocolOwner",
+    [ctx.admin.address]
+  );
+  const protocolOwnerAddress = await protocolOwner.getAddress();
+  const adminRole = await ctx.token.DEFAULT_ADMIN_ROLE();
+  await (await ctx.token.connect(ctx.adminTx).transferOwnership(protocolOwnerAddress)).wait();
+  await (await protocolOwner.connect(ctx.adminTx).acceptTokenOwnership(await ctx.token.getAddress())).wait();
+  await (await ctx.token.connect(ctx.adminTx).grantRole(adminRole, protocolOwnerAddress)).wait();
+  await (await ctx.token.connect(ctx.adminTx).renounceRole(adminRole, ctx.admin.address)).wait();
+  return protocolOwner;
 }
 
 function claimDomain(chainId, minter) {
@@ -1140,7 +1204,7 @@ test("public claims are permanently free, fully open, and wallet limits can only
 
   await (await ctx.token.connect(ctx.adminTx).increaseWalletClaimLimit(2, id("test:wallet-limit-2"))).wait();
   assert.equal(await ctx.token.activeWalletClaimLimit(), 2n);
-  // Ganache can retain the failed estimate for identical calldata after the limit changes.
+  // JSON-RPC clients can retain a failed estimate for identical calldata after the limit changes.
   // A test-only gas limit executes the same call against the newly expanded allowance.
   await (await ctx.minter.connect(ctx.relayer).claim(
     secondClaim,
@@ -1203,7 +1267,7 @@ test("creator-fee validator can enforce transfers and be permanently frozen", as
   await (await ctx.transferValidator.connect(ctx.buyer).setTransfersAllowed(true)).wait();
   assert.equal(await ctx.transferValidator.transfersAllowed(), true, "validator returned to allowing state");
   await ctx.transferValidator.validateTransfer(ctx.recipient.address, ctx.recipient.address, ctx.buyer.address, 0);
-  // Ganache can retain the failed estimate for identical calldata after validator state changes.
+  // JSON-RPC clients can retain a failed estimate for identical calldata after validator state changes.
   // Supplying a test-only gas limit executes against the fresh allowing state.
   await (await ctx.token.connect(ctx.recipient).transferFrom(
     ctx.recipient.address,
@@ -1282,7 +1346,7 @@ test("irreversible renderer and collection metadata freezes reject unsafe target
   );
 });
 
-test("protocol roles freeze only with one exact minter, state contract, and owner-admin", async () => {
+test("protocol roles freeze only with one exact minter, state contract, and contract owner-admin", async () => {
   const ctx = await setup();
   const minterAddress = await ctx.minter.getAddress();
   const stateAddress = await ctx.state.getAddress();
@@ -1304,8 +1368,19 @@ test("protocol roles freeze only with one exact minter, state contract, and owne
   );
   await (await ctx.token.connect(ctx.adminTx).transferOwnership("0x0000000000000000000000000000000000000000")).wait();
 
-  await ctx.token.connect(ctx.admin).freezeProtocolRoles.staticCall(minterAddress, stateAddress);
-  await (await ctx.token.connect(ctx.adminTx).freezeProtocolRoles(
+  await assert.rejects(
+    ctx.token.connect(ctx.admin).freezeProtocolRoles.staticCall(minterAddress, stateAddress),
+    /revert|ProtocolOwnerMustBeContract/i
+  );
+
+  const protocolOwner = await transferProtocolControlToContract(ctx);
+  const protocolOwnerAddress = await protocolOwner.getAddress();
+  assert.equal(await ctx.token.owner(), protocolOwnerAddress);
+  assert.equal(await ctx.token.getRoleMemberCount(adminRole), 1n);
+
+  await protocolOwner.connect(ctx.admin).freeze.staticCall(await ctx.token.getAddress(), minterAddress, stateAddress);
+  await (await protocolOwner.connect(ctx.adminTx).freeze(
+    await ctx.token.getAddress(),
     minterAddress,
     stateAddress,
     { gasLimit: 500_000n }
@@ -1529,7 +1604,9 @@ test("an agent consents to delegation and alone records meaningful interaction",
     "an ownership round trip permanently invalidates the delegate from the earlier ownership epoch"
   );
 
-  await (await ctx.token.connect(ctx.adminTx).freezeProtocolRoles(
+  const protocolOwner = await transferProtocolControlToContract(ctx);
+  await (await protocolOwner.connect(ctx.adminTx).freeze(
+    await ctx.token.getAddress(),
     await ctx.minter.getAddress(),
     await replacementState.getAddress(),
     { gasLimit: 500_000n }
@@ -1695,6 +1772,15 @@ test("candidate renderer reconstructs immutable chunks into self-contained oncha
   assert.match(html, /window\.NFH_TOKEN=/);
   assert.match(html, /SPACE replay \| M sound \| S PNG \| F fullscreen \| D Markdown/);
   assert.match(html, new RegExp(seed.slice(2), "i"));
-  assert.doesNotMatch(html, /https?:\/\//);
-  assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|WebSocket/);
+  assert.match(html, /nfh_mcp: "https:\/\/mcp\.notforhumans\.fun\/mcp"/);
+  assert.match(html, /nfh_skill: "https:\/\/notforhumans\.fun\/skills\/nfh-protocol\/SKILL\.md"/);
+  assert.match(html, /default_authority: "observe"/);
+  assert.match(html, /connection_policy: "explicit-operator-consent"/);
+  assert.match(html, /runtime_copy_policy: "public-multiple-instances"/);
+  assert.match(html, /canonical_authority_source: "onchain-owner-and-active-delegate"/);
+  assert.match(html, /This file is the portable bootstrap for one NFH agent lineage/);
+  assert.match(html, /Each running copy is an instance of the public profile/);
+  assert.match(html, /The ERC-721 remains the scarce canonical root/);
+  assert.match(html, /connect-src 'none'/);
+  assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon\s*\(|importScripts\s*\(/);
 });
