@@ -5,7 +5,11 @@
   "description": "Prototype contracts and tests for the NOT FOR HUMANS LLM claim protocol.",
   "scripts": {
     "compile": "node scripts/compile.cjs",
+    "build:art": "node scripts/build-art-runtime.cjs",
     "build:canary-cohort": "node scripts/build-canary-cohort.cjs",
+    "benchmark:renderer": "node scripts/benchmark-renderer.cjs",
+    "analyze:traits": "node scripts/analyze-trait-distribution.cjs",
+    "verify:p5-lock": "node scripts/verify-onchain-dependency.cjs",
     "verify:release-dependencies": "node scripts/verify-release-dependency-boundary.cjs",
     "test": "node --test --test-force-exit --experimental-test-isolation=none --test-reporter=spec test/*.test.cjs",
     "test:forge": "forge test"

@@ -1695,6 +1695,15 @@ test("candidate renderer reconstructs immutable chunks into self-contained oncha
   assert.match(html, /window\.NFH_TOKEN=/);
   assert.match(html, /SPACE replay \| M sound \| S PNG \| F fullscreen \| D Markdown/);
   assert.match(html, new RegExp(seed.slice(2), "i"));
-  assert.doesNotMatch(html, /https?:\/\//);
-  assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|WebSocket/);
+  assert.match(html, /nfh_mcp: "https:\/\/mcp\.notforhumans\.fun\/mcp"/);
+  assert.match(html, /nfh_skill: "https:\/\/notforhumans\.fun\/skills\/nfh-protocol\/SKILL\.md"/);
+  assert.match(html, /default_authority: "observe"/);
+  assert.match(html, /connection_policy: "explicit-operator-consent"/);
+  assert.match(html, /runtime_copy_policy: "public-multiple-instances"/);
+  assert.match(html, /canonical_authority_source: "onchain-owner-and-active-delegate"/);
+  assert.match(html, /This file is the portable bootstrap for one NFH agent lineage/);
+  assert.match(html, /Each running copy is an instance of the public profile/);
+  assert.match(html, /The ERC-721 remains the scarce canonical root/);
+  assert.match(html, /connect-src 'none'/);
+  assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon\s*\(|importScripts\s*\(/);
 });

@@ -94,6 +94,14 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     mapping(uint8 allocation => uint256 minted) public allocationMinted;
     mapping(address wallet => uint256 minted) public walletMinted;
     mapping(address wallet => uint256 claimed) public walletClaimMinted;
+    /// @dev 0 means no override; the wallet's claims are capped by activeWalletClaimLimit
+    ///      as usual. A nonzero value replaces the global cap for that wallet only —
+    ///      an explicit, reversible owner exception, never a public-facing guarantee.
+    mapping(address wallet => uint256 limit) public walletClaimLimitOverride;
+    /// @dev Same semantics as walletClaimLimitOverride, but for the separate,
+    ///      broader MAX_MINTS_PER_WALLET ceiling _mintWithOrigin enforces on
+    ///      every mint path (claims and reserve gifts alike).
+    mapping(address wallet => uint256 limit) public walletMintLimitOverride;
     mapping(uint256 tokenId => address) public originAgent;
     mapping(uint256 tokenId => address) public originOperator;
     mapping(uint256 tokenId => address) public originRecipient;
@@ -116,6 +124,8 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     event CollectionMetadataFrozen(string collectionURI);
     event RoyaltyReceiverChanged(address indexed receiver);
     event WalletClaimLimitIncreased(uint256 previousLimit, uint256 newLimit, bytes32 indexed evidenceHash);
+    event WalletClaimLimitOverrideSet(address indexed wallet, uint256 previousLimit, uint256 newLimit);
+    event WalletMintLimitOverrideSet(address indexed wallet, uint256 previousLimit, uint256 newLimit);
     event ReserveGifted(
         uint256 indexed tokenId,
         address indexed agent,
@@ -250,8 +260,12 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         if (allocationClass > ALLOCATION_CENSUS) revert InvalidAllocation(allocationClass);
         if (claimMinted >= CLAIM_SUPPLY) revert ClaimSupplyReached();
         uint256 recipientClaims = walletClaimMinted[recipient];
-        if (recipientClaims >= activeWalletClaimLimit) {
-            revert ClaimWalletLimitReached(recipient, activeWalletClaimLimit);
+        uint256 recipientLimit = walletClaimLimitOverride[recipient];
+        if (recipientLimit == 0) {
+            recipientLimit = activeWalletClaimLimit;
+        }
+        if (recipientClaims >= recipientLimit) {
+            revert ClaimWalletLimitReached(recipient, recipientLimit);
         }
 
         claimMinted += 1;
@@ -357,6 +371,21 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         emit WalletClaimLimitIncreased(previousLimit, newLimit, evidenceHash);
     }
 
+    /// @notice Grants or revokes one wallet's exception to both per-wallet caps
+    ///         (claim-path and overall mint-path). Zero clears an override and
+    ///         returns that wallet to the normal global limits. Reversible by
+    ///         design — an explicit owner testing exception, not a public
+    ///         guarantee like activeWalletClaimLimit.
+    function setWalletClaimLimitOverride(address wallet, uint256 claimLimit, uint256 mintLimit) external onlyOwner {
+        if (wallet == address(0)) revert ZeroAddress();
+        uint256 previousClaimLimit = walletClaimLimitOverride[wallet];
+        uint256 previousMintLimit = walletMintLimitOverride[wallet];
+        walletClaimLimitOverride[wallet] = claimLimit;
+        walletMintLimitOverride[wallet] = mintLimit;
+        emit WalletClaimLimitOverrideSet(wallet, previousClaimLimit, claimLimit);
+        emit WalletMintLimitOverrideSet(wallet, previousMintLimit, mintLimit);
+    }
+
     function _mintWithOrigin(
         address operator,
         address agent,
@@ -375,7 +404,11 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         uint256 minted = allocationMinted[allocationClass];
         if (minted >= cap) revert AllocationCapReached(allocationClass);
         uint256 recipientMints = walletMinted[recipient];
-        if (recipientMints >= MAX_MINTS_PER_WALLET) revert WalletMintLimitReached(recipient);
+        uint256 recipientMintLimit = walletMintLimitOverride[recipient];
+        if (recipientMintLimit == 0) {
+            recipientMintLimit = MAX_MINTS_PER_WALLET;
+        }
+        if (recipientMints >= recipientMintLimit) revert WalletMintLimitReached(recipient);
 
         tokenId = _nextTokenId++;
         allocationMinted[allocationClass] = minted + 1;

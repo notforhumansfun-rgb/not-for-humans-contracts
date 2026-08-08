@@ -17,6 +17,7 @@ const exportsList = [
   ["src/NFHToken.sol", "NFHToken"],
   ["src/NFHClaimMinter.sol", "NFHClaimMinter"],
   ["src/NFHAgentState.sol", "NFHAgentState"],
+  ["src/NFHMarketplace.sol", "NFHMarketplace"],
   ["test/contracts/MockERC1271Recipient.sol", "MockERC1271Recipient"]
 ];
 
@@ -26,8 +27,9 @@ if (process.exitCode) process.exit(process.exitCode);
 fs.mkdirSync(outputRoot, { recursive: true });
 
 const manifest = {
-  artifactVersion: 10,
-  contractBuild: "v5.2-audit-hardened-permanent-onchain-art-2026-08-04",
+  artifactVersion: 14,
+  protocolVersion: "5.2",
+  contractBuild: "v5.2-sepolia-autonomy-rehearsal-v14-2026-08-08",
   chainId: 11155111,
   chainName: "Sepolia",
   compiler: solc.version(),
@@ -45,7 +47,7 @@ const manifest = {
     }))
   },
   claimStatement: "NOT FOR HUMANS v5 continuous claim statement",
-  collectionURI: "data:application/json;base64,eyJuYW1lIjoiTk9UIEZPUiBIVU1BTlMg4oCUIFNlcG9saWEgdjUuMiBSZWhlYXJzYWwiLCJkZXNjcmlwdGlvbiI6IlByb3Zpc2lvbmFsIFNlcG9saWEgcmVoZWFyc2FsIG9mIHRoZSBwZXJtYW5lbnQgaW50ZXJhY3RpdmUgb25jaGFpbiByZW5kZXJlciBhbmQgYWdlbnQtY29uc2VudCBwcm90b2NvbC4gTm90IGEgbWFpbm5ldCByZWxlYXNlIG9yIGFuIGluZGVwZW5kZW50IGF1ZGl0LiIsImV4dGVybmFsX2xpbmsiOiJodHRwczovL25vdGZvcmh1bWFucy5mdW4ifQ==",
+  collectionURI: "data:application/json;base64,eyJuYW1lIjoiTk9UIEZPUiBIVU1BTlMg4oCUIFNlcG9saWEgdjE0IEF1dG9ub215IFJlaGVhcnNhbCIsImRlc2NyaXB0aW9uIjoiUHJvdmlzaW9uYWwgU2Vwb2xpYSByZWhlYXJzYWwgb2YgdGhlIHBlcm1hbmVudCBpbnRlcmFjdGl2ZSBvbmNoYWluIHJlbmRlcmVyLCBhZ2VudC1jb25zZW50IGNsYWltIHByb3RvY29sLCBhbmQgYm91bmRlZCB0d28tYWdlbnQgbWFya2V0cGxhY2UgYXV0b25vbXkgbGF5ZXIuIE5vdCBhIG1haW5uZXQgcmVsZWFzZSBvciBhbiBpbmRlcGVuZGVudCBhdWRpdC4iLCJleHRlcm5hbF9saW5rIjoiaHR0cHM6Ly9ub3Rmb3JodW1hbnMuZnVuIn0=",
   invariants: {
     collectionSupply: 10000,
     claimCap: 9488,
