@@ -7,6 +7,7 @@
     "compile": "node scripts/compile.cjs",
     "build:art": "node scripts/build-art-runtime.cjs",
     "build:canary-cohort": "node scripts/build-canary-cohort.cjs",
+    "verify:release-dependencies": "node scripts/verify-release-dependency-boundary.cjs",
     "benchmark:renderer": "node scripts/benchmark-renderer.cjs",
     "analyze:traits": "node scripts/analyze-trait-distribution.cjs",
     "prepare:renderer": "node scripts/prepare-renderer-deployment.cjs",
