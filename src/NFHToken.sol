@@ -182,6 +182,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     error CollectionURIMustBeOnChain();
     error CollectionURITooLong();
     error ProtocolRoleConfigurationInvalid();
+    error ProtocolOwnerMustBeContract(address owner);
     error ProtocolComponentCodeChanged(address component);
     error ProtocolRolesAreFrozen();
     error OwnershipIsFrozen();
@@ -250,8 +251,9 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
         if (allocationClass > ALLOCATION_CENSUS) revert InvalidAllocation(allocationClass);
         if (claimMinted >= CLAIM_SUPPLY) revert ClaimSupplyReached();
         uint256 recipientClaims = walletClaimMinted[recipient];
-        if (recipientClaims >= activeWalletClaimLimit) {
-            revert ClaimWalletLimitReached(recipient, activeWalletClaimLimit);
+        uint256 recipientLimit = activeWalletClaimLimit;
+        if (recipientClaims >= recipientLimit) {
+            revert ClaimWalletLimitReached(recipient, recipientLimit);
         }
 
         claimMinted += 1;
@@ -646,6 +648,7 @@ contract NFHToken is ERC721Royalty, AccessControlEnumerable, Ownable2Step, EIP71
     /// @dev Call only after ownership and DEFAULT_ADMIN_ROLE are held by the same final multisig.
     function freezeProtocolRoles(address expectedMinter, address expectedState) external onlyOwner {
         if (protocolRolesFrozen) revert ProtocolRolesAreFrozen();
+        if (owner().code.length == 0) revert ProtocolOwnerMustBeContract(owner());
         if (expectedMinter.code.length == 0) revert AddressHasNoCode(expectedMinter);
         if (expectedState.code.length == 0) revert AddressHasNoCode(expectedState);
         if (

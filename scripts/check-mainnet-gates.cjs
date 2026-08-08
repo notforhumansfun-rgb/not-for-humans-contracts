@@ -5,6 +5,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "../../..");
 const exists = (relative) => fs.existsSync(path.join(root, relative));
 const evidence = JSON.parse(fs.readFileSync(path.join(root, "03-PRODUCTION/local-sepolia-console/current-canary.json"), "utf8"));
+const browserManifest = JSON.parse(fs.readFileSync(path.join(root, "03-PRODUCTION/local-sepolia-console/artifacts/manifest.json"), "utf8"));
 const rendererPlan = JSON.parse(fs.readFileSync(path.join(root, "04-SMART-CONTRACT/artifacts/onchain-art/renderer-deployment-plan.json"), "utf8"));
 const suitePassed = (value) => {
   const match = /^(\d+)\/(\d+)$/.exec(value || "");
@@ -12,13 +13,16 @@ const suitePassed = (value) => {
 };
 
 const gates = [
-  { id: "local-tests", label: "Local verification matrix", status: suitePassed(evidence.tests?.foundry) && suitePassed(evidence.tests?.legacySolidity) && evidence.tests?.mcp === "passed" && evidence.tests?.erc8257 === "3/3" && evidence.tests?.originStream === "7/7" && evidence.tests?.traitCorpus === "10000/10000" ? "pass" : "fail", evidence: "current-canary.json" },
-  { id: "sepolia-canary", label: "Finalized Sepolia token #0 canary for current renderer", status: evidence.status === "verified-finalized-permanent-art" && evidence.seedFinalized && evidence.rendererPlanCommitment === rendererPlan.rendererManifestCommitment ? "pass" : "blocked", evidence: "current-canary.json renderer commitment must match renderer-deployment-plan.json" },
+  { id: "local-tests", label: "Local verification matrix", status: suitePassed(evidence.tests?.foundry) && suitePassed(evidence.tests?.legacySolidity) && evidence.tests?.mcp === "passed" && suitePassed(evidence.tests?.erc8257) && suitePassed(evidence.tests?.originStream) && evidence.tests?.traitCorpus === "10000/10000" ? "pass" : "fail", evidence: "current-canary.json" },
+  { id: "sepolia-canary", label: "Finalized Sepolia token #0 canary for current artifact", status: evidence.status === "verified-finalized-permanent-art" && evidence.seedFinalized && evidence.artifactVersion === browserManifest.artifactVersion && evidence.rendererPlanCommitment === rendererPlan.rendererManifestCommitment ? "pass" : "blocked", evidence: "current-canary.json artifact and renderer commitment must match the current browser candidate" },
   { id: "audit", label: "Independent security audit", status: "blocked", evidence: "AUDITOR-RESPONSE.md has no completed signed review" },
   { id: "safe", label: "Production 2-of-3 hardware Safe rehearsal", status: "blocked", evidence: "No production Safe record is present" },
   { id: "canaries", label: "32 independent Sepolia canaries", status: "blocked", evidence: "Four local/operator canary outcomes are evidenced; independent operators are still required" },
   { id: "eligibility", label: "Reviewed 256/744 eligibility corpora", status: "blocked", evidence: "No independently signed corpus snapshot is present" },
   { id: "marketplace", label: "Fork-tested marketplace and royalty paths", status: "blocked", evidence: "No completed fork report is present" },
+  { id: "seed-review", label: "Independent proposer/MEV and multi-wallet seed review", status: "blocked", evidence: "First-party NFH-I-28 analysis is complete; independent residual-risk acceptance is absent" },
+  { id: "seed-finalizers", label: "Two independent seed finalizers rehearsed", status: "blocked", evidence: "No separately operated finalizer and expiry-alert evidence is present" },
+  { id: "rpc-quorum", label: "Production RPC quorum configured and rehearsed", status: "blocked", evidence: "Code requires independent RPC origins; production provider evidence is not committed" },
   { id: "release-snapshot", label: "Final audited release snapshot", status: exists("05-LAUNCH/audit-packet/release-candidate.sha256") ? "prepared" : "blocked", evidence: "release-candidate.sha256 is an audit candidate; auditor sign-off remains required" }
 ];
 

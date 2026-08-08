@@ -1,0 +1,71 @@
+{
+  "schema": "notforhumans-sepolia-deployment-receipt/1",
+  "status": "provisional-verified-testnet-deployment",
+  "warning": "Disposable Sepolia protocol rehearsal only. This is not the final renderer, a metadata freeze, an audit, or mainnet authority.",
+  "chain": "sepolia",
+  "chain_id": 11155111,
+  "artifact_version": 7,
+  "protocol_version": 5,
+  "contract_build": "v5.1-recipient-consent-2026-08-02",
+  "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+  "royalty_receiver": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+  "contracts": {
+    "renderer": "0xA39Dc528783A05375Ed55785dFEA92d0cE4D771B",
+    "token": "0xDB730c20Fe45727a3758AfDD1a724b2AB7bD7272",
+    "claim_minter": "0x33C14a9C9a2156Fa77c1d864Ac5c0aF2928656B3",
+    "agent_state": "0x005c267913Cc9a81EF22468a6a71ee687c6c2664"
+  },
+  "transactions": {
+    "renderer_deployment": "0x210036316a5ce7939f6ee9dc22e177e7fcba6fe62277d011cce637c543a9675a",
+    "token_deployment": "0xb8c727a7dd6088e6fd770c89a5dd54f9804d3553d0579f6b3e599389565a7591",
+    "claim_minter_deployment": "0x323c285e72b2d0a08441837849fa75bbd3e8ed882b277bc7d041a0a13dd5d495",
+    "agent_state_deployment": "0xa21b80ee97f6e50284c780da3737204a1e8e21329e218dd83465f147be71ed3b",
+    "minter_role_grant": "0x3af6c5e71c34d0dee8fb1f7a3697f1e426fadc023846c9df6c568f3edb05abbe",
+    "state_role_grant": "0x747e116a45e48aa3a4eada5d7f8527c6a0c0e9b6c700e492e89dc1aa60352134",
+    "protocol_roles_freeze": "0xf9320cb159fba31e2a53b7dba4ec56d4212cffe9b4b3d2bea526343befd90f4b"
+  },
+  "receipt_status": {
+    "renderer_deployment": "0x1",
+    "token_deployment": "0x1",
+    "claim_minter_deployment": "0x1",
+    "agent_state_deployment": "0x1",
+    "minter_role_grant": "0x1",
+    "state_role_grant": "0x1",
+    "protocol_roles_freeze": "0x1"
+  },
+  "runtime_bytes": {
+    "renderer": 6309,
+    "token": 14342,
+    "claim_minter": 7381,
+    "agent_state": 5042
+  },
+  "verified_invariants": {
+    "collection_supply": 10000,
+    "claim_cap": 9488,
+    "active_claim_cap": 9488,
+    "reserve_supply": 512,
+    "reserve_unlocked": 128,
+    "reserve_annual_cap": 128,
+    "wallet_mint_cap": 5,
+    "active_wallet_claim_limit": 1,
+    "royalty_bps": 1000,
+    "protocol_roles_frozen": true,
+    "marketplace_transfer_validator": "0x0000000000000000000000000000000000000000"
+  },
+  "created_at": "2026-08-02T13:03:48.759Z",
+  "completed_at": "2026-08-02T13:05:40.396Z",
+  "verified_at": "2026-08-02T13:06:42.714Z",
+  "canary": {
+    "token_id": 0,
+    "claim_transaction": "0xd605a8c186b8c81f5e220f64f657807f7a7c424e8cb08c122c1fed0e15d7656d",
+    "receipt": "sepolia-token-0-canary-receipt.json"
+  },
+  "verification": {
+    "console_readback": "passed",
+    "provider_chain_id": "0xaa36a7",
+    "all_receipts_successful": true,
+    "all_runtime_code_nonempty": true,
+    "agent_api_ready": true,
+    "claim_available": true
+  }
+}

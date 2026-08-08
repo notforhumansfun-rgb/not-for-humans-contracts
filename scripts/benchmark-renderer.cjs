@@ -154,7 +154,9 @@ async function main() {
   const htmlStarted = Date.now();
   const html = await renderer.animationHTML(context, { gasLimit: 200_000_000n });
   const htmlMilliseconds = Date.now() - htmlStarted;
-  assert.doesNotMatch(html, /https?:\/\//);
+  assert.match(html, /connect-src 'none'/);
+  assert.match(html, /nfh_mcp: "https:\/\/mcp\.notforhumans\.fun\/mcp"/);
+  assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon\s*\(|importScripts\s*\(/);
   assert.match(html, /type="text\/javascript\+gzip"/);
   assert.match(html, /window\.__NFH_READY__/);
   fs.writeFileSync(htmlOutput, html);
