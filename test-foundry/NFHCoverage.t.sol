@@ -246,6 +246,108 @@ contract NFHCoverageTest is Test {
         minter.claim(extra, _sign(opKey, ed), _sign(AGENT_KEY, ed), _sign(RECIPIENT_KEY, ed), new bytes32[](0));
     }
 
+    // ── T11 — per-wallet exception overrides both caps ───────────────────────
+
+    function test_walletClaimLimitOverrideExemptsOneWalletOnly() public {
+        // Default limit (1) still blocks an un-exempted wallet after one claim.
+        _publicClaim(operator, operator, OPERATOR_KEY, 700, "");
+        NFHClaimMinter.AgentClaim memory blocked = _publicRequest(operator, operator, 701);
+        bytes32 bd = minter.claimDigest(blocked);
+        vm.expectRevert(
+            abi.encodeWithSelector(NFHToken.ClaimWalletLimitReached.selector, operator, token.activeWalletClaimLimit())
+        );
+        minter.claim(blocked, _sign(OPERATOR_KEY, bd), _sign(AGENT_KEY, bd), "", new bytes32[](0));
+
+        // Granting operator2 an override lets it claim well past the default limit.
+        token.setWalletClaimLimitOverride(operator2, 10, 10);
+        assertEq(token.walletClaimLimitOverride(operator2), 10);
+        assertEq(token.walletMintLimitOverride(operator2), 10);
+        for (uint256 i = 0; i < 3; i++) {
+            NFHClaimMinter.AgentClaim memory req = NFHClaimMinter.AgentClaim({
+                operator:     operator2,
+                agent:        agent,
+                recipient:    operator2,
+                manifestHash: MANIFEST,
+                statement:    STATEMENT,
+                maxPayment:   0,
+                nonce:        800 + i,
+                deadline:     block.timestamp + 1 days,
+                allocation:   minter.ALLOCATION_PUBLIC()
+            });
+            bytes32 d = minter.claimDigest(req);
+            minter.claim(req, _sign(OPERATOR2_KEY, d), _sign(AGENT_KEY, d), "", new bytes32[](0));
+        }
+        assertEq(token.walletClaimMinted(operator2), 3);
+        // operator's own quota is untouched by operator2's exception.
+        assertEq(token.walletClaimMinted(operator), 1);
+    }
+
+    function test_walletClaimLimitOverrideCanBeClearedBackToDefault() public {
+        token.setWalletClaimLimitOverride(operator, 5, 5);
+        _publicClaim(operator, operator, OPERATOR_KEY, 900, "");
+        _publicClaim(operator, operator, OPERATOR_KEY, 901, "");
+        assertEq(token.walletClaimMinted(operator), 2);
+
+        // Clearing the override (0, 0) drops operator back to the global limit,
+        // which it has already exceeded, so the very next claim reverts.
+        token.setWalletClaimLimitOverride(operator, 0, 0);
+        assertEq(token.walletClaimLimitOverride(operator), 0);
+        NFHClaimMinter.AgentClaim memory req = _publicRequest(operator, operator, 902);
+        bytes32 d = minter.claimDigest(req);
+        vm.expectRevert(
+            abi.encodeWithSelector(NFHToken.ClaimWalletLimitReached.selector, operator, token.activeWalletClaimLimit())
+        );
+        minter.claim(req, _sign(OPERATOR_KEY, d), _sign(AGENT_KEY, d), "", new bytes32[](0));
+    }
+
+    function test_walletClaimLimitOverrideExemptsFromMintLimitToo() public {
+        // Fill walletMinted via reserve gifts, same technique as
+        // test_walletMintLimitReachedAfterMaxMints, but this wallet has an override.
+        token.setWalletClaimLimitOverride(recipient, 20, 20);
+        uint256 n = token.MAX_MINTS_PER_WALLET();
+        for (uint256 i = 0; i < n; i++) {
+            uint256 agKey = uint256(keccak256(abi.encode("override_agent", i))) | 1;
+            _reserveGift(address(this), agKey, recipient, RECIPIENT_KEY, 1000 + i);
+        }
+        assertEq(token.walletMinted(recipient), n);
+
+        // Without the override this would revert with WalletMintLimitReached (see
+        // test_walletMintLimitReachedAfterMaxMints); with it, the claim succeeds.
+        NFHClaimMinter.AgentClaim memory req = NFHClaimMinter.AgentClaim({
+            operator:     operator,
+            agent:        agent,
+            recipient:    recipient,
+            manifestHash: MANIFEST,
+            statement:    STATEMENT,
+            maxPayment:   0,
+            nonce:        1100,
+            deadline:     block.timestamp + 1 days,
+            allocation:   minter.ALLOCATION_PUBLIC()
+        });
+        bytes32 d = minter.claimDigest(req);
+        minter.claim(req, _sign(OPERATOR_KEY, d), _sign(AGENT_KEY, d), _sign(RECIPIENT_KEY, d), new bytes32[](0));
+        assertEq(token.walletMinted(recipient), n + 1);
+    }
+
+    function test_setWalletClaimLimitOverrideRejectsNonOwner() public {
+        vm.prank(operator);
+        vm.expectRevert(abi.encodeWithSignature("OwnableUnauthorizedAccount(address)", operator));
+        token.setWalletClaimLimitOverride(operator, 5, 5);
+    }
+
+    function test_setWalletClaimLimitOverrideRejectsZeroAddress() public {
+        vm.expectRevert(NFHToken.ZeroAddress.selector);
+        token.setWalletClaimLimitOverride(address(0), 5, 5);
+    }
+
+    function test_setWalletClaimLimitOverrideEmitsBothEvents() public {
+        vm.expectEmit(true, false, false, true, address(token));
+        emit NFHToken.WalletClaimLimitOverrideSet(operator, 0, 7);
+        vm.expectEmit(true, false, false, true, address(token));
+        emit NFHToken.WalletMintLimitOverrideSet(operator, 0, 9);
+        token.setWalletClaimLimitOverride(operator, 7, 9);
+    }
+
     // ── T12 — claim supply cap is independent of reserve ─────────────────────
 
     function test_claimCapAndReserveCapAreIndependent() public {

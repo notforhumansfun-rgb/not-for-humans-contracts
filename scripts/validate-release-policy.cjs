@@ -132,7 +132,7 @@ requireText(agentState, "MissingActionHash", "NFHAgentState");
 requireText(agentState, "consent.permissions != PERMISSION_INTERACT", "NFHAgentState");
 
 const faq = json("03-PRODUCTION/site/api/faq.json");
-assert(faq.items.length === 10, "canonical FAQ must contain 10 focused items");
+assert(faq.items.length === 13, "canonical FAQ must contain 13 focused items");
 for (const id of ["agent-census", "agent-file-download", "launch-status"]) {
   assert(faq.items.some((item) => item.id === id), `canonical FAQ is missing ${id}`);
 }
@@ -164,7 +164,7 @@ assert(policy.platform_composability.erc8257.onchain_registration === false, "re
 
 const openapi = json("03-PRODUCTION/site/api/openapi.json");
 assert(openapi.info.version === "0.7.0-preview", "OpenAPI description must expose v0.7.0 preview");
-assert(openapi["x-mcp"].censusTools.length === 3, "OpenAPI description must expose the Census and Origin Stream tools");
+assert(openapi["x-mcp"].censusTools.length === 4, "OpenAPI description must expose the Census, Origin Stream, and public-claim tools");
 assert(!Object.keys(openapi.paths).some((path) => path === "/api/market/{action}" || path === "/api/census/receipts"), "OpenAPI must not advertise unimplemented REST write paths");
 assert(Object.keys(openapi.paths).every((path) => path.endsWith(".json") || path === "/api/marketplace.php"), "OpenAPI paths must describe real static JSON files or the read-only marketplace feed");
 assert(Object.entries(openapi.paths).every(([, operations]) => Object.keys(operations).every((method) => method === "get")), "OpenAPI must expose GET-only paths");

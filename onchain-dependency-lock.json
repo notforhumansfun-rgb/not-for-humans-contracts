@@ -1,0 +1,63 @@
+{
+  "schema": "nfh-onchain-dependency-lock/v1",
+  "dependency": "p5@1.0.0",
+  "license": "LGPL-2.1-only",
+  "source": {
+    "bytes": 623012,
+    "keccak256": "0xc311e628c1cbdca448a5e088519a5981cefc3fa5e405b70fc3cab8f56c54a1b4",
+    "sha256": "0x74ba48f46284804fff0b4d602adbb7154891d02a879c82ca39e757f8f66c17a0",
+    "banner": "/*! p5.js v1.0.0 February 29, 2020 */"
+  },
+  "policy": {
+    "registryLookupAtRuntime": false,
+    "pinDirectChunkAddresses": true,
+    "verifyRuntimeCodeHashes": true,
+    "note": "Art Blocks DependencyRegistry and OnChainGenerator deployments are upgradeable. The final NFH renderer must read these immutable bytecode-storage chunks directly and verify their runtime code hashes; it must not resolve p5@1.0.0 dynamically by registry name."
+  },
+  "networks": {
+    "1": {
+      "name": "ethereum",
+      "observedBlock": 25666470,
+      "registry": "0x37861f95882ACDba2cCD84F5bFc4598e2ECDDdAF",
+      "dependencyKey": "0x703540312e302e30000000000000000000000000000000000000000000000000",
+      "base64Bytes": 217080,
+      "base64Keccak256": "0x981730505f929ce3c55135826de851eea82ccdfff26af5dfa4e01766105dc14b",
+      "gzipBytes": 162810,
+      "chunkDataOffset": 65,
+      "chunks": [
+        {"index": 0, "address": "0x6f24f2E9486F85B83e8349C564389338A0c056CB", "codeBytes": 23565, "codeHash": "0x6b3f7434baf85df829e4b918da95d4ed33b91d51832af87239a252ef0d524835"},
+        {"index": 1, "address": "0xd1121C9678EaaB83be63f47e78e0B1f3C4116ae3", "codeBytes": 23565, "codeHash": "0xc4ad8f8d2141007bde831bf358742214bd049c4712c7ce49bb154d7cac9068c1"},
+        {"index": 2, "address": "0x40524D5D34120987E09D7BE7AF17ad2968Eb3aa5", "codeBytes": 23565, "codeHash": "0x9a8745d9f7881cd1b5ae752946286c28764068239409364272126cd68bf31a6b"},
+        {"index": 3, "address": "0x0440786475ED89445dE980E6a9F9aa111375364e", "codeBytes": 23565, "codeHash": "0xb9cd8f4c63bbd6c6f6e19c079b697799eeb5e6d3a70db6c0da2648a52e6ad4c3"},
+        {"index": 4, "address": "0x87CF59dCE86bE330165F3b02701d2BE98560f013", "codeBytes": 23565, "codeHash": "0x11fe43ba640fe9d5aa0cc68217f5a7c9eb06a51b0187697b745b7e7a3a76f312"},
+        {"index": 5, "address": "0xE587d881724Cf19fF04BbFfDe79cEBc200d7712f", "codeBytes": 23565, "codeHash": "0x0ff51f089740d502216291e8610ac498b592c1b8c660b008c6244d4c52b68ec3"},
+        {"index": 6, "address": "0x34F906Ff7A02D0359C0cF67A2f85418Ad2bc50B3", "codeBytes": 23565, "codeHash": "0xe8c7932d5756e57f6301f71bd2c1fd86f9592ce21aa4f6f60408f10c4849027e"},
+        {"index": 7, "address": "0xda81A8dbc41Ba909A5a970F0b681BE2baE59b7E5", "codeBytes": 23565, "codeHash": "0x645109eecaafbfaecd62dfd19034b6b17bf4080978e9a007ed1c3dab4988c0d4"},
+        {"index": 8, "address": "0x840D03b54ed1f9A2F3c04DBBc2852365A06D1A82", "codeBytes": 23565, "codeHash": "0xf57d542b9836331958419caf3ca0014200c7e0a8fc298c46920d2a2e6956a752"},
+        {"index": 9, "address": "0x65BA2c895Cbf690593fE5c1cABb08E4627618730", "codeBytes": 5645, "codeHash": "0x2bc3af33d87ca457ac66e4408ca85d49528006200b6b286aefca9fb53b78c9df"}
+      ]
+    },
+    "11155111": {
+      "name": "sepolia",
+      "observedBlock": 11402683,
+      "registry": "0x5Fcc415BCFb164C5F826B5305274749BeB684e9b",
+      "dependencyKey": "0x703540312e302e30000000000000000000000000000000000000000000000000",
+      "base64Bytes": 217072,
+      "base64Keccak256": "0x54c6d82809df1edadddb0651987e261be7a2fe5ee879d956f3fe9d424810d7a0",
+      "gzipBytes": 162802,
+      "chunkDataOffset": 65,
+      "chunks": [
+        {"index": 0, "address": "0x24b88baA40875Dfc80060a05673b34b05a18Ba4d", "codeBytes": 23565, "codeHash": "0x631c7479351191513fb4ef56fb8f168c32a8b79d871388bb51d0d099b500498f"},
+        {"index": 1, "address": "0x06ac0361b143e5FB99F6e857C67aB0b077730a75", "codeBytes": 23565, "codeHash": "0x01f8d2c411f3fdab1d424721c1f08bf4dd26831d0c3fdec5c3c8ec34b7ad3ff3"},
+        {"index": 2, "address": "0xC9915FdF1aDb6aF128686357E76B63999B8cE0a0", "codeBytes": 23565, "codeHash": "0x9401b3fd46ccfe77fdc6d52d637336ed67210f0bf0c9bdbbcb6ac0c4a8286d69"},
+        {"index": 3, "address": "0x02eb9ecF3805A4E0A042707268546070021FF43f", "codeBytes": 23565, "codeHash": "0x98d6fe84714077cee26035122776e26e251d1717101d70b6e755f20e8b4d3564"},
+        {"index": 4, "address": "0xF8C1A18056e93B5e9d4Ee4764028C3DD565A50A1", "codeBytes": 23565, "codeHash": "0x4288260e88ac7e52c6f994fd2f80b7d7fa7e70f289da6ce5c6dff98e91127f22"},
+        {"index": 5, "address": "0xD49cF1D1540b3FAc31bF91C12648b779CA34B546", "codeBytes": 23565, "codeHash": "0xeef236c8ddd0d17ce2eb2ff01c5bcc5532dedc371eb7dca03f03fb7068ebe6aa"},
+        {"index": 6, "address": "0x0ceE40bf8f9BDeB203cBC88E4c74375fE73105cf", "codeBytes": 23565, "codeHash": "0x0598d5dc65dfb6df038cd8175a8784d4e069ffb27c8484827d53a0a2ab8a088a"},
+        {"index": 7, "address": "0x8A7A0CAB19310Dd450181CcCb4A7B94a6371170f", "codeBytes": 23565, "codeHash": "0x17e88eba4579813d69acd5dec5ca12981180a3262a717cb74684249db182f3e0"},
+        {"index": 8, "address": "0xA88dE718B233CeCDb42e9a5de52E9Aa2AE983a22", "codeBytes": 23565, "codeHash": "0xdf6f35a5a1d6ab84b4f7a9099e3db843f1f0985ac1c485abaad435d3068a22b9"},
+        {"index": 9, "address": "0x78ef0A05B28C5d0a2A9f8a83466F3A37E7B8770C", "codeBytes": 5637, "codeHash": "0x85c09a8db8431c3757a77312cb7fde6b1342687bbeb6427289edcd1f48447636"}
+      ]
+    }
+  }
+}

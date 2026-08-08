@@ -15,8 +15,16 @@ const { compile } = require("./compile.cjs");
 
 const root = path.resolve(__dirname, "..");
 const projectRoot = path.resolve(root, "..", "..");
-const artifactRoot = path.join(projectRoot, "04-SMART-CONTRACT", "artifacts", "onchain-art");
-const artSourceRoot = path.join(projectRoot, "03-PRODUCTION", "art");
+const standalone = fs.existsSync(path.join(root, "onchain-dependency-lock.json"));
+const artifactRoot = standalone
+  ? path.join(root, "fixtures", "onchain-art")
+  : path.join(projectRoot, "04-SMART-CONTRACT", "artifacts", "onchain-art");
+const artSourceRoot = standalone
+  ? path.join(root, "fixtures")
+  : path.join(projectRoot, "03-PRODUCTION", "art");
+const lockPath = standalone
+  ? path.join(root, "onchain-dependency-lock.json")
+  : path.join(projectRoot, "04-SMART-CONTRACT", "onchain-dependency-lock.json");
 const p5Fixture = process.env.NFH_P5_FIXTURE_PATH
   || path.join(root, "fixtures", "p5-1.0.0-sepolia.base64.txt");
 const htmlOutput = process.env.NFH_RENDERER_HTML_PATH || "/private/tmp/nfh-onchain-renderer.html";
@@ -84,9 +92,7 @@ async function main() {
     fs.readFileSync(path.join(artSourceRoot, "gunzipScripts-0.0.1.base64.txt"), "utf8").trim()
   );
   const art = fs.readFileSync(path.join(artifactRoot, "nfh-token-runtime.js"));
-  const lock = JSON.parse(
-    fs.readFileSync(path.join(projectRoot, "04-SMART-CONTRACT", "onchain-dependency-lock.json"), "utf8")
-  );
+  const lock = JSON.parse(fs.readFileSync(lockPath, "utf8"));
   assert.equal(keccak256(p5), lock.networks["11155111"].base64Keccak256);
 
   let deploymentGas = 0n;
@@ -154,7 +160,9 @@ async function main() {
   const htmlStarted = Date.now();
   const html = await renderer.animationHTML(context, { gasLimit: 200_000_000n });
   const htmlMilliseconds = Date.now() - htmlStarted;
-  assert.doesNotMatch(html, /https?:\/\//);
+  assert.match(html, /connect-src 'none'/);
+  assert.match(html, /nfh_mcp: "https:\/\/mcp\.notforhumans\.fun\/mcp"/);
+  assert.doesNotMatch(html, /fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon\s*\(|importScripts\s*\(/);
   assert.match(html, /type="text\/javascript\+gzip"/);
   assert.match(html, /window\.__NFH_READY__/);
   fs.writeFileSync(htmlOutput, html);
