@@ -1,0 +1,137 @@
+{
+  "schema": "notforhumans-sepolia-v16-inspection/1",
+  "status": "verified-read-only-current-artifact",
+  "inspectedAt": "2026-08-09T05:22:30.527Z",
+  "chainId": 11155111,
+  "providers": [
+    "https://ethereum-sepolia-rpc.publicnode.com",
+    "https://rpc.sepolia.ethpandaops.io"
+  ],
+  "checkpoint": {
+    "number": 11450111,
+    "hash": "0xbd6fe37c32222bf2a0904778132a2fedda2b42caa8affbcc7c0ec399b70fde74",
+    "tag": "common-finalized"
+  },
+  "candidate": {
+    "artifactVersion": 16,
+    "protocolVersion": "5.2",
+    "contractBuild": "v5.2-sepolia-artifact-integrity-v16-2026-08-08",
+    "rendererPlanCommitment": "0xc900b5b2ee927f8c1e52222b21880427e2e216d101edf3cfd2e8dd40cd87ea04"
+  },
+  "addresses": {
+    "token": "0x85B63BaEFcc41341f4b218cD5F5F53F7a4090173",
+    "minter": "0x4316C6fde3DEd7329a0fbD1f1ebb6EaBaF05e3c5",
+    "state": "0x08b53375B342007636b5349352b417A0325B2460",
+    "marketplace": "0x5a2E15492026a47224b26F60a8afBFA727681235",
+    "renderer": "0xdC1FcD6BB211fc369ad862fd196F49CCe7F578f5",
+    "weth": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14"
+  },
+  "runtimeCode": {
+    "token": { "bytes": 20705, "hash": "0x4d1892f71dfabd01de92bfed5cee5d90981c9a8f6673d9a431950dfabd9e05db" },
+    "minter": { "bytes": 7442, "hash": "0xfdb325129bcab35fe5786b1b43ccab5f487e28f2924fa9e2b58f786276dff38b" },
+    "state": { "bytes": 5492, "hash": "0xe27fbc9ebb1c9ea62d2513ec6a6b79dac0b67fed2349767ea48a8a8380f92213" },
+    "marketplace": { "bytes": 5551, "hash": "0x972b2c4d2fd36c376431553e0e95aafafb2ef818ab1c48191cc5aea713c63636" },
+    "renderer": { "bytes": 13008, "hash": "0xab5674754cd9e383f7f0d6dc9222f2743ddc2dc7ed607e2fab6e4a8573478bb7" },
+    "weth": { "bytes": 3124, "hash": "0xc864e10689f2da18833652a3b075d43106e87f0f90d95ee64f6f0b33bc026083" }
+  },
+  "readback": {
+    "totalSupply": "3",
+    "totalClaims": "3",
+    "totalDecisions": "5",
+    "publicAllocationDecisions": "1",
+    "publicAllocationMinted": "1",
+    "minterTokenMatches": true,
+    "stateTokenMatches": true,
+    "marketplaceTokenMatches": true,
+    "marketplaceWethMatches": true,
+    "rendererMatches": true,
+    "royaltyBps": 1000,
+    "minterPaused": false,
+    "marketplacePaused": false,
+    "protocolRolesFrozen": false,
+    "rendererFrozen": false,
+    "collectionMetadataFrozen": false,
+    "transferValidatorFrozen": false
+  },
+  "tokens": [
+    {
+      "tokenId": 0,
+      "owner": "0x94C348e92eDbA2A1A9A8bF3D73E79c2fff3C0ABd",
+      "allocation": "1",
+      "transferCount": "3",
+      "seed": {
+        "targetBlock": "11446933",
+        "round": "0",
+        "finalized": true,
+        "seed": "0xefc4ee2608b70b33a36a2d6f934db7943a1c628622dd5ffff95e7d8101ddc80c",
+        "state": "finalized"
+      },
+      "listing": { "active": false }
+    },
+    {
+      "tokenId": 1,
+      "owner": "0x3b67d5A7F9be710266B9540Fa2Bfa92349DeB15F",
+      "allocation": "1",
+      "transferCount": "0",
+      "seed": {
+        "targetBlock": "11446948",
+        "round": "0",
+        "finalized": true,
+        "seed": "0xe073e14c24624997abdc524c27d5e4e6e31b7fcf90cae725ca66dc1026e50296",
+        "state": "finalized"
+      },
+      "listing": { "active": false }
+    },
+    {
+      "tokenId": 2,
+      "owner": "0x449e8c70F69b418c45Cb4176a6b0D01C1A9b1C57",
+      "originAgent": "0x449e8c70F69b418c45Cb4176a6b0D01C1A9b1C57",
+      "originOperator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+      "originRecipient": "0x449e8c70F69b418c45Cb4176a6b0D01C1A9b1C57",
+      "allocation": "0",
+      "transferCount": "0",
+      "seed": {
+        "targetBlock": "11447312",
+        "round": "0",
+        "finalized": false,
+        "entropyCommitment": "0xb2274868ecdb69b88a93533d72623483eae6c3ce08ef6aac35d7b02674ccdf04",
+        "earliestFinalizeBlock": 11447376,
+        "latestFinalizeBlock": 11447568,
+        "state": "expired-reschedule-required"
+      },
+      "listing": {
+        "seller": "0x449e8c70F69b418c45Cb4176a6b0D01C1A9b1C57",
+        "priceWei": "10000000000000000",
+        "expiry": "1786302660",
+        "active": true
+      }
+    }
+  ],
+  "seedFinalizations": [
+    {
+      "tokenId": "0",
+      "transactionHash": "0xb08877d8c57bde6d0e64e26a6550af1153a3bbfc399bb125a0f8b7790172bb07",
+      "blockNumber": 11447051,
+      "from": "0x5BF80654E01a7BD7254DE5528811611aE23825f3"
+    },
+    {
+      "tokenId": "1",
+      "transactionHash": "0x9928a53164b7d35ceece6dd0162fb9ba0b39d541c1872285fde6bc519c7ee2ed",
+      "blockNumber": 11447052,
+      "from": "0x5BF80654E01a7BD7254DE5528811611aE23825f3"
+    }
+  ],
+  "interpretation": {
+    "finalizedCurrentArtifactCanary": true,
+    "finalizedSeedCount": 2,
+    "distinctSeedFinalizerCount": 1,
+    "tokenTwoSeedState": "expired-reschedule-required",
+    "activeListings": [2],
+    "activeReviewedOffers": [],
+    "independentlyControlledSettlementProven": false,
+    "automaticExecutionAuthorized": false,
+    "mainnetAuthorized": false
+  },
+  "reproduction": "cd 04-SMART-CONTRACT/solidity && npm run inspect:sepolia-v16",
+  "authorization": "Read-only V16 evidence. It authorizes no signing, transaction submission, automatic execution, mainnet deployment, or value claim."
+}

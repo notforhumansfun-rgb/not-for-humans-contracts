@@ -191,7 +191,7 @@ async function main() {
       providers: urls.map((url) => new URL(url).origin),
       checkpoint: { number: checkpoint, hash: checkpointHash, tag: "common-finalized" },
       baseline: { artifactVersion: 14, protocolVersion: canary.protocolVersion },
-      nextCandidate: { artifactVersion: 15, contractBuild: "v5.2-sepolia-security-remediation-v15-2026-08-08" },
+      nextCandidate: { artifactVersion: 16, contractBuild: "v5.2-sepolia-artifact-integrity-v16-2026-08-08" },
       snapshot,
       interpretation: {
         tokenZeroOwner: snapshot.token.tokenZeroOwner,

@@ -1,0 +1,259 @@
+{
+  "schema": "nfh-renderer-deployment-plan/v1",
+  "status": "unsigned-local-candidate-not-authorized-for-deployment",
+  "renderer": "NFHOnchainRenderer",
+  "artRuntime": {
+    "keccak256": "0xd4e30d38eca6fae9543456f6f2f3c224d3d76b131badd42058b24606d0db48aa",
+    "sha256": "0x765e8a166bac811f81e304f079735fee71a903a7d636357ffd55260e2a8f838f",
+    "bytes": 73383
+  },
+  "rendererManifestCommitment": "0xc900b5b2ee927f8c1e52222b21880427e2e216d101edf3cfd2e8dd40cd87ea04",
+  "existingDependencies": {
+    "ethereum": {
+      "chainId": 1,
+      "network": "ethereum",
+      "registryUsedAtRuntime": false,
+      "dependency": "p5@1.0.0",
+      "decompressedSourceBytes": 623012,
+      "decompressedSourceKeccak256": "0xc311e628c1cbdca448a5e088519a5981cefc3fa5e405b70fc3cab8f56c54a1b4",
+      "compressedPayloadBytes": 217080,
+      "compressedPayloadKeccak256": "0x981730505f929ce3c55135826de851eea82ccdfff26af5dfa4e01766105dc14b",
+      "chunks": [
+        {
+          "pointer": "0x6f24f2E9486F85B83e8349C564389338A0c056CB",
+          "codeHash": "0x6b3f7434baf85df829e4b918da95d4ed33b91d51832af87239a252ef0d524835",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0xd1121C9678EaaB83be63f47e78e0B1f3C4116ae3",
+          "codeHash": "0xc4ad8f8d2141007bde831bf358742214bd049c4712c7ce49bb154d7cac9068c1",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x40524D5D34120987E09D7BE7AF17ad2968Eb3aa5",
+          "codeHash": "0x9a8745d9f7881cd1b5ae752946286c28764068239409364272126cd68bf31a6b",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x0440786475ED89445dE980E6a9F9aa111375364e",
+          "codeHash": "0xb9cd8f4c63bbd6c6f6e19c079b697799eeb5e6d3a70db6c0da2648a52e6ad4c3",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x87CF59dCE86bE330165F3b02701d2BE98560f013",
+          "codeHash": "0x11fe43ba640fe9d5aa0cc68217f5a7c9eb06a51b0187697b745b7e7a3a76f312",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0xE587d881724Cf19fF04BbFfDe79cEBc200d7712f",
+          "codeHash": "0x0ff51f089740d502216291e8610ac498b592c1b8c660b008c6244d4c52b68ec3",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x34F906Ff7A02D0359C0cF67A2f85418Ad2bc50B3",
+          "codeHash": "0xe8c7932d5756e57f6301f71bd2c1fd86f9592ce21aa4f6f60408f10c4849027e",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0xda81A8dbc41Ba909A5a970F0b681BE2baE59b7E5",
+          "codeHash": "0x645109eecaafbfaecd62dfd19034b6b17bf4080978e9a007ed1c3dab4988c0d4",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x840D03b54ed1f9A2F3c04DBBc2852365A06D1A82",
+          "codeHash": "0xf57d542b9836331958419caf3ca0014200c7e0a8fc298c46920d2a2e6956a752",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x65BA2c895Cbf690593fE5c1cABb08E4627618730",
+          "codeHash": "0x2bc3af33d87ca457ac66e4408ca85d49528006200b6b286aefca9fb53b78c9df",
+          "codeSize": 5645,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        }
+      ]
+    },
+    "sepolia": {
+      "chainId": 11155111,
+      "network": "sepolia",
+      "registryUsedAtRuntime": false,
+      "dependency": "p5@1.0.0",
+      "decompressedSourceBytes": 623012,
+      "decompressedSourceKeccak256": "0xc311e628c1cbdca448a5e088519a5981cefc3fa5e405b70fc3cab8f56c54a1b4",
+      "compressedPayloadBytes": 217072,
+      "compressedPayloadKeccak256": "0x54c6d82809df1edadddb0651987e261be7a2fe5ee879d956f3fe9d424810d7a0",
+      "chunks": [
+        {
+          "pointer": "0x24b88baA40875Dfc80060a05673b34b05a18Ba4d",
+          "codeHash": "0x631c7479351191513fb4ef56fb8f168c32a8b79d871388bb51d0d099b500498f",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x06ac0361b143e5FB99F6e857C67aB0b077730a75",
+          "codeHash": "0x01f8d2c411f3fdab1d424721c1f08bf4dd26831d0c3fdec5c3c8ec34b7ad3ff3",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0xC9915FdF1aDb6aF128686357E76B63999B8cE0a0",
+          "codeHash": "0x9401b3fd46ccfe77fdc6d52d637336ed67210f0bf0c9bdbbcb6ac0c4a8286d69",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x02eb9ecF3805A4E0A042707268546070021FF43f",
+          "codeHash": "0x98d6fe84714077cee26035122776e26e251d1717101d70b6e755f20e8b4d3564",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0xF8C1A18056e93B5e9d4Ee4764028C3DD565A50A1",
+          "codeHash": "0x4288260e88ac7e52c6f994fd2f80b7d7fa7e70f289da6ce5c6dff98e91127f22",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0xD49cF1D1540b3FAc31bF91C12648b779CA34B546",
+          "codeHash": "0xeef236c8ddd0d17ce2eb2ff01c5bcc5532dedc371eb7dca03f03fb7068ebe6aa",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x0ceE40bf8f9BDeB203cBC88E4c74375fE73105cf",
+          "codeHash": "0x0598d5dc65dfb6df038cd8175a8784d4e069ffb27c8484827d53a0a2ab8a088a",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x8A7A0CAB19310Dd450181CcCb4A7B94a6371170f",
+          "codeHash": "0x17e88eba4579813d69acd5dec5ca12981180a3262a717cb74684249db182f3e0",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0xA88dE718B233CeCDb42e9a5de52E9Aa2AE983a22",
+          "codeHash": "0xdf6f35a5a1d6ab84b4f7a9099e3db843f1f0985ac1c485abaad435d3068a22b9",
+          "codeSize": 23565,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        },
+        {
+          "pointer": "0x78ef0A05B28C5d0a2A9f8a83466F3A37E7B8770C",
+          "codeHash": "0x85c09a8db8431c3757a77312cb7fde6b1342687bbeb6427289edcd1f48447636",
+          "codeSize": 5637,
+          "dataOffset": 65,
+          "deployment": "already-onchain-reference-only"
+        }
+      ]
+    }
+  },
+  "newImmutableChunks": {
+    "gunzip": {
+      "name": "gunzipScripts-0.0.1",
+      "source": "03-PRODUCTION/art/gunzipScripts-0.0.1.base64.txt",
+      "payloadBytes": 5916,
+      "payloadKeccak256": "0x0523f59130234cb595c129f28cbe442c61ed5d814df9cb2ed0e0c2cca5a37c92",
+      "expectedRuntimeBytes": 5917,
+      "expectedRuntimeCodeHash": "0x98465f2770a2959dff198d6011929317267d58c471d4eb7144f385466a177d1c",
+      "dataOffset": 1,
+      "deployment": "required",
+      "pointer": null
+    },
+    "art": [
+      {
+        "name": "art-0",
+        "source": "04-SMART-CONTRACT/artifacts/onchain-art/chunk-00.js",
+        "payloadBytes": 23000,
+        "payloadKeccak256": "0xed53193e626116ca0274629febd8750b445b00ca5546e7a090738b4eda3d6a51",
+        "expectedRuntimeBytes": 23001,
+        "expectedRuntimeCodeHash": "0x1a31af9accd813ad6b946d3db893a902e45e3aef290a9d6c87f745c58dea6b2c",
+        "dataOffset": 1,
+        "deployment": "required",
+        "pointer": null
+      },
+      {
+        "name": "art-1",
+        "source": "04-SMART-CONTRACT/artifacts/onchain-art/chunk-01.js",
+        "payloadBytes": 23000,
+        "payloadKeccak256": "0xa771dc3bb542b9f4b801b97da31c52814808fb81714e4cd26ce73d5099d71358",
+        "expectedRuntimeBytes": 23001,
+        "expectedRuntimeCodeHash": "0x9c01b771badc41d61374c25d4ca9d5e08191cd56dc8d9985d049ed9940085c71",
+        "dataOffset": 1,
+        "deployment": "required",
+        "pointer": null
+      },
+      {
+        "name": "art-2",
+        "source": "04-SMART-CONTRACT/artifacts/onchain-art/chunk-02.js",
+        "payloadBytes": 23000,
+        "payloadKeccak256": "0x621188f715738548dea6966400b40c1a996fe2d11f2f1885c956c507cb8cf80a",
+        "expectedRuntimeBytes": 23001,
+        "expectedRuntimeCodeHash": "0x9cfbb44feef3810dd15dab455bd19e0d00b2b96d2fc88f54e7a58f865e2fa321",
+        "dataOffset": 1,
+        "deployment": "required",
+        "pointer": null
+      },
+      {
+        "name": "art-3",
+        "source": "04-SMART-CONTRACT/artifacts/onchain-art/chunk-03.js",
+        "payloadBytes": 4383,
+        "payloadKeccak256": "0x762cc2599bf7f1dcccc7edc8ad7bb0bc9146d38b57fa0debc50f7f011d4f76e0",
+        "expectedRuntimeBytes": 4384,
+        "expectedRuntimeCodeHash": "0x1e95aa98e9385ed8d723be5e8c99b0a75a71a090e474230ad187f79960fe282a",
+        "dataOffset": 1,
+        "deployment": "required",
+        "pointer": null
+      }
+    ]
+  },
+  "newContracts": [
+    "one NFHDataChunk for the vendored gunzip bootstrap",
+    "4 NFHDataChunk contracts for the canonical NFH runtime",
+    "one NFHTraitOracle",
+    "one NFHOnchainRenderer",
+    "a fresh NFHToken, NFHClaimMinter, and NFHAgentState for the new protocol candidate"
+  ],
+  "constructorRules": {
+    "p5Chunks": "use the selected target chain's existingDependencies chunks verbatim",
+    "p5PayloadHash": "use the selected target chain's compressedPayloadKeccak256",
+    "gunzipChunk": "replace only pointer after deploying the exact planned chunk; verify runtime size/hash",
+    "gunzipScriptHash": "0x0523f59130234cb595c129f28cbe442c61ed5d814df9cb2ed0e0c2cca5a37c92",
+    "artChunks": "replace only pointers after deploying every exact planned chunk; verify runtime size/hash and order",
+    "artRuntimeHash": "0xd4e30d38eca6fae9543456f6f2f3c224d3d76b131badd42058b24606d0db48aa",
+    "traitOracle": "deploy verified NFHTraitOracle and verify its runtime code hash before renderer construction"
+  },
+  "gates": [
+    "No private key is stored in this plan",
+    "No transaction is prepared, signed, or broadcast by this script",
+    "Re-run p5 direct-bytecode verification immediately before deployment",
+    "Compare every deployed runtime byte/hash and constructor argument before token wiring",
+    "Do not freeze renderer, roles, collection metadata, or validator during the first canary transaction"
+  ]
+}

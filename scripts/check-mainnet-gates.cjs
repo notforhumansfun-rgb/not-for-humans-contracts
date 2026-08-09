@@ -4,7 +4,9 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "../../..");
 const exists = (relative) => fs.existsSync(path.join(root, relative));
-const evidence = JSON.parse(fs.readFileSync(path.join(root, "03-PRODUCTION/local-sepolia-console/current-canary.json"), "utf8"));
+const testEvidence = JSON.parse(fs.readFileSync(path.join(root, "03-PRODUCTION/local-sepolia-console/current-canary.json"), "utf8"));
+const v16EvidencePath = "04-SMART-CONTRACT/deployments/sepolia-v16-live-inspection-2026-08-09.json";
+const v16Evidence = JSON.parse(fs.readFileSync(path.join(root, v16EvidencePath), "utf8"));
 const browserManifest = JSON.parse(fs.readFileSync(path.join(root, "03-PRODUCTION/local-sepolia-console/artifacts/manifest.json"), "utf8"));
 const rendererPlan = JSON.parse(fs.readFileSync(path.join(root, "04-SMART-CONTRACT/artifacts/onchain-art/renderer-deployment-plan.json"), "utf8"));
 const suitePassed = (value) => {
@@ -13,8 +15,8 @@ const suitePassed = (value) => {
 };
 
 const gates = [
-  { id: "local-tests", label: "Local verification matrix", status: suitePassed(evidence.tests?.foundry) && suitePassed(evidence.tests?.legacySolidity) && evidence.tests?.mcp === "passed" && suitePassed(evidence.tests?.erc8257) && suitePassed(evidence.tests?.originStream) && evidence.tests?.traitCorpus === "10000/10000" ? "pass" : "fail", evidence: "current-canary.json" },
-  { id: "sepolia-canary", label: "Finalized Sepolia token #0 canary for current artifact", status: evidence.status === "verified-finalized-permanent-art" && evidence.seedFinalized && evidence.artifactVersion === browserManifest.artifactVersion && evidence.rendererPlanCommitment === rendererPlan.rendererManifestCommitment ? "pass" : "blocked", evidence: "current-canary.json artifact and renderer commitment must match the current browser candidate" },
+  { id: "local-tests", label: "Local verification matrix", status: suitePassed(testEvidence.tests?.foundry) && suitePassed(testEvidence.tests?.legacySolidity) && testEvidence.tests?.mcp === "passed" && suitePassed(testEvidence.tests?.erc8257) && suitePassed(testEvidence.tests?.originStream) && testEvidence.tests?.traitCorpus === "10000/10000" ? "pass" : "fail", evidence: "current-canary.json historical test matrix; rerun required for every audit candidate" },
+  { id: "sepolia-canary", label: "Finalized Sepolia token #0 canary for current artifact", status: v16Evidence.status === "verified-read-only-current-artifact" && v16Evidence.interpretation?.finalizedCurrentArtifactCanary === true && v16Evidence.candidate?.artifactVersion === browserManifest.artifactVersion && v16Evidence.candidate?.rendererPlanCommitment === rendererPlan.rendererManifestCommitment ? "pass" : "blocked", evidence: `${v16EvidencePath} must match the current browser artifact and renderer commitment` },
   { id: "audit", label: "Independent security audit", status: "blocked", evidence: "AUDITOR-RESPONSE.md has no completed signed review" },
   { id: "safe", label: "Production 2-of-3 hardware Safe rehearsal", status: "blocked", evidence: "No production Safe record is present" },
   { id: "canaries", label: "32 independent Sepolia canaries", status: "blocked", evidence: "Four local/operator canary outcomes are evidenced; independent operators are still required" },

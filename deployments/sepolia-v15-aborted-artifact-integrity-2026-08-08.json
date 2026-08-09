@@ -1,0 +1,94 @@
+{
+  "schema": "nfh-aborted-sepolia-deployment/v1",
+  "network": "Sepolia",
+  "chainId": 11155111,
+  "status": "aborted-at-artifact-integrity-gate",
+  "observedAt": "2026-08-08T17:35:54Z",
+  "operator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+  "candidate": {
+    "artifactVersion": 15,
+    "protocolVersion": "5.2",
+    "contractBuild": "v5.2-sepolia-security-remediation-v15-2026-08-08",
+    "commit": "b4321e42445781cde6384303e7326172c095381c",
+    "releaseManifestSha256": "a0bfa37a6d94162fd85affaeee6d866f5e5337bcdea35d59c7962a2e76b5d434",
+    "rendererPlanCommitment": "0xb804d6ec3d3e6e9ce25cbc286037b996549183c69abe64b0994adcc40ad6a084"
+  },
+  "failure": {
+    "message": "Art data chunk 2 runtime does not match the approved v5.2 plan.",
+    "rootCause": "The browser exporter combined stale renderer-plan metadata with newer source payload bytes and did not validate that combination before packaging.",
+    "actualArtChunk2CodeHash": "0x9cfbb44feef3810dd15dab455bd19e0d00b2b96d2fc88f54e7a58f865e2fa321",
+    "manifestExpectedArtChunk2CodeHash": "0x248fab2d33d9cbe9f3a0e8b0fa4581102f524ddd232ffaea023d913493573377",
+    "transactionsAfterFailure": 0
+  },
+  "quorum": {
+    "providers": [
+      "https://ethereum-sepolia-rpc.publicnode.com",
+      "https://rpc.sepolia.ethpandaops.io"
+    ],
+    "agreement": "Both providers returned identical successful receipts, runtime sizes, and runtime hashes for all four deployments."
+  },
+  "deployedDataChunks": [
+    {
+      "name": "gunzipChunk",
+      "address": "0x85B01fE7Ad196b8453e406319c1E5B023bA7a57D",
+      "transactionHash": "0x783c94599f089e58b9a755182d0b891b5027a7622128c69d236988146ba34b98",
+      "blockNumber": 11446694,
+      "receiptStatus": 1,
+      "runtimeBytes": 5917,
+      "runtimeCodeHash": "0x98465f2770a2959dff198d6011929317267d58c471d4eb7144f385466a177d1c"
+    },
+    {
+      "name": "artChunk0",
+      "address": "0xA37F193C6B3082d0db72573111616d460504fFe3",
+      "transactionHash": "0xe7b6fb611b9441712f593140b34dd0a8c96a5b1f4290c5aa141ec0cf433450fd",
+      "blockNumber": 11446695,
+      "receiptStatus": 1,
+      "runtimeBytes": 23001,
+      "runtimeCodeHash": "0x1a31af9accd813ad6b946d3db893a902e45e3aef290a9d6c87f745c58dea6b2c"
+    },
+    {
+      "name": "artChunk1",
+      "address": "0xe71FB92b4518ee618F72De348F13Bff2f4cCcBD4",
+      "transactionHash": "0xe59783c640893eb261ba315d6db43cc533ea889fcf5533dd364d1ac39780915d",
+      "blockNumber": 11446696,
+      "receiptStatus": 1,
+      "runtimeBytes": 23001,
+      "runtimeCodeHash": "0x9c01b771badc41d61374c25d4ca9d5e08191cd56dc8d9985d049ed9940085c71"
+    },
+    {
+      "name": "artChunk2",
+      "address": "0xB6717c2eC78254fB7B9786079B1032041d606003",
+      "transactionHash": "0xdbe787b9127c3afcdbbad0957e3fc8504a87aadf18000938946ff8f982b6fb44",
+      "blockNumber": 11446697,
+      "receiptStatus": 1,
+      "runtimeBytes": 23001,
+      "runtimeCodeHash": "0x9cfbb44feef3810dd15dab455bd19e0d00b2b96d2fc88f54e7a58f865e2fa321"
+    }
+  ],
+  "notDeployed": [
+    "artChunk3",
+    "NFHTraitOracle",
+    "NFHOnchainRenderer",
+    "NFHToken",
+    "NFHClaimMinter",
+    "NFHAgentState",
+    "NFHMarketplace",
+    "roles",
+    "freezes"
+  ],
+  "authority": {
+    "contractsWithAdminAuthority": 0,
+    "tokensMinted": 0,
+    "marketplaceActions": 0,
+    "automaticExecutionAuthorized": false,
+    "dataChunkBehavior": "Each deployed runtime begins with STOP and contains immutable data only; it has no owner, roles, upgrade path, withdrawal path, or transaction authority."
+  },
+  "recovery": {
+    "resumeArtifact15": false,
+    "reuseTheseChunks": false,
+    "replacementArtifactVersion": 16,
+    "replacementStoragePrefix": "nfh:sepolia:deployment:v16:",
+    "requiredAction": "Start only the newly pinned v16 console candidate."
+  },
+  "scope": "Read-only incident and recovery evidence. It authorizes no signing, transaction, deployment, automatic execution, irreversible freeze, or mainnet action."
+}

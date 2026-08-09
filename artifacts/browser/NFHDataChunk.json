@@ -1,0 +1,50 @@
+{
+  "contractName": "NFHDataChunk",
+  "sourceName": "src/NFHDataChunk.sol",
+  "compiler": "0.8.36+commit.8a079791.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "bytes",
+          "name": "data",
+          "type": "bytes"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "supplied",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "maximum",
+          "type": "uint256"
+        }
+      ],
+      "name": "ChunkTooLarge",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_DATA_BYTES",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x608080604052346100ec57610149803803809161001c8285610104565b83398101906020818303126100ec578051906001600160401b0382116100ec57019080601f830112156100ec578151916001600160401b0383116100f05760405192610072601f8201601f191660200185610104565b8084526020840192602082840101116100ec578260206100929301610127565b8151615fff81116100d457506100d0602160405180936100bf60208301965f885251809285850190610127565b81010301601f198101835282610104565b5190f35b6330644d4760e01b5f52600452615fff60245260445ffd5b5f80fd5b634e487b7160e01b5f52604160045260245ffd5b601f909101601f19168101906001600160401b038211908210176100f057604052565b5f5b8381106101385750505f910152565b818101518382015260200161012956fe",
+  "deployedBytecode": "0x60808060405260043610156011575f80fd5b5f3560e01c63f1d11a6c146023575f80fd5b34603b575f366003190112603b5780615fff60209252f35b5f80fdfea264697066735822122095c03cb3907e1a38a06a4d768a23e172b1bc1b0c3be85822f6803793823b07ba64736f6c63430008240033",
+  "immutableReferences": {}
+}

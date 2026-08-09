@@ -151,7 +151,7 @@ assert(tokenworks.royalty_boundary.direct_deposits_enabled === false, "TokenWork
 assert(tokenworks.wrapper_workaround === "rejected", "wrapped-NFH workaround must remain rejected");
 
 const agentCard = json("03-PRODUCTION/site/.well-known/agent-card.json");
-assert(agentCard.protocolVersion === "0.8.1", "agent card must expose protocol v0.8.1");
+assert(agentCard.protocolVersion === "0.8.2", "agent card must expose protocol v0.8.2");
 assert(agentCard.capabilities.originStream === true, "agent card must expose the canonical Origin Stream");
 assert(agentCard.previewUrl === "https://notforhumans.fun/sepolia/", "agent card must expose the public Sepolia preview route");
 assert(agentCard["x-release-policy"].publicClaimsOpenAtLaunch === true, "agent card must expose continuous public claims");
@@ -165,7 +165,7 @@ assert(policy.platform_composability.erc8257.standard_status === "draft", "relea
 assert(policy.platform_composability.erc8257.onchain_registration === false, "release policy must keep ERC-8257 registration disabled");
 
 const openapi = json("03-PRODUCTION/site/api/openapi.json");
-assert(openapi.info.version === "0.8.1-preview", "OpenAPI description must expose v0.8.1 preview");
+assert(openapi.info.version === "0.8.2-preview", "OpenAPI description must expose v0.8.2 preview");
 assert(openapi["x-mcp"].censusTools.length === 4, "OpenAPI description must expose the Census, Origin Stream, and public-claim tools");
 assert(!Object.keys(openapi.paths).some((path) => path === "/api/market/{action}" || path === "/api/census/receipts"), "OpenAPI must not advertise unimplemented REST write paths");
 assert(Object.keys(openapi.paths).every((path) => path.endsWith(".json") || path === "/api/marketplace.php"), "OpenAPI paths must describe real static JSON files or the read-only marketplace feed");

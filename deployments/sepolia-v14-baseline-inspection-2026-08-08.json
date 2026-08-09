@@ -17,8 +17,8 @@
     "protocolVersion": "5.2"
   },
   "nextCandidate": {
-    "artifactVersion": 15,
-    "contractBuild": "v5.2-sepolia-security-remediation-v15-2026-08-08"
+    "artifactVersion": 16,
+    "contractBuild": "v5.2-sepolia-artifact-integrity-v16-2026-08-08"
   },
   "codeHashes": {
     "token": "0x5307c9deedb24a037b087bc736a63fd3720c30b1e2a194553afd72a4dacbb7be",
@@ -56,5 +56,5 @@
     "blockNumber": 11443897,
     "blockHash": "0xa5ca82c05f677537f32d20b87bcee1f8fb1c4f53970f85b458aa1f0900467613"
   },
-  "scope": "Read-only historical artifact-v14 baseline inspection. This is not artifact-v15 deployment evidence and authorizes no signing, transaction, contract deployment, automatic execution, or mainnet action."
+  "scope": "Read-only historical artifact-v14 baseline inspection. This is not artifact-v16 deployment evidence and authorizes no signing, transaction, contract deployment, automatic execution, or mainnet action."
 }

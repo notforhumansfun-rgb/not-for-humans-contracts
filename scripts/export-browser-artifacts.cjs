@@ -27,9 +27,9 @@ if (process.exitCode) process.exit(process.exitCode);
 fs.mkdirSync(outputRoot, { recursive: true });
 
 const manifest = {
-  artifactVersion: 15,
+  artifactVersion: 16,
   protocolVersion: "5.2",
-  contractBuild: "v5.2-sepolia-security-remediation-v15-2026-08-08",
+  contractBuild: "v5.2-sepolia-artifact-integrity-v16-2026-08-08",
   chainId: 11155111,
   chainName: "Sepolia",
   compiler: solc.version(),
@@ -47,7 +47,7 @@ const manifest = {
     }))
   },
   claimStatement: "NOT FOR HUMANS v5 continuous claim statement",
-  collectionURI: "data:application/json;base64,eyJuYW1lIjoiTk9UIEZPUiBIVU1BTlMg4oCUIFNlcG9saWEgdjE1IFNlY3VyaXR5IFJlaGVhcnNhbCIsImRlc2NyaXB0aW9uIjoiUHJvdmlzaW9uYWwgU2Vwb2xpYSByZWhlYXJzYWwgb2YgdGhlIHBlcm1hbmVudCBpbnRlcmFjdGl2ZSBvbmNoYWluIHJlbmRlcmVyLCBhZ2VudC1jb25zZW50IGNsYWltIHByb3RvY29sLCBzZWN1cml0eS1yZW1lZGlhdGVkIGltbXV0YWJsZSB3YWxsZXQgbGltaXRzLCBhbmQgYm91bmRlZCB0d28tYWdlbnQgbWFya2V0cGxhY2UgYXV0b25vbXkgbGF5ZXIuIE5vdCBhIG1haW5uZXQgcmVsZWFzZSBvciBhbiBpbmRlcGVuZGVudCBhdWRpdC4iLCJleHRlcm5hbF9saW5rIjoiaHR0cHM6Ly9ub3Rmb3JodW1hbnMuZnVuIn0=",
+  collectionURI: "data:application/json;base64,eyJuYW1lIjoiTk9UIEZPUiBIVU1BTlMg4oCUIFNlcG9saWEgdjE2IEFydGlmYWN0IEludGVncml0eSBSZWhlYXJzYWwiLCJkZXNjcmlwdGlvbiI6IlByb3Zpc2lvbmFsIFNlcG9saWEgcmVoZWFyc2FsIG9mIHRoZSBwZXJtYW5lbnQgaW50ZXJhY3RpdmUgb25jaGFpbiByZW5kZXJlciwgYWdlbnQtY29uc2VudCBjbGFpbSBwcm90b2NvbCwgc2VjdXJpdHktcmVtZWRpYXRlZCBpbW11dGFibGUgd2FsbGV0IGxpbWl0cywgYnJvd3NlciBhcnRpZmFjdCBpbnRlZ3JpdHkgZ2F0ZXMsIGFuZCBib3VuZGVkIHR3by1hZ2VudCBtYXJrZXRwbGFjZSBhdXRvbm9teSBsYXllci4gTm90IGEgbWFpbm5ldCByZWxlYXNlIG9yIGFuIGluZGVwZW5kZW50IGF1ZGl0LiIsImV4dGVybmFsX2xpbmsiOiJodHRwczovL25vdGZvcmh1bWFucy5mdW4ifQ==",
   invariants: {
     collectionSupply: 10000,
     claimCap: 9488,

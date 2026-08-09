@@ -1,6 +1,6 @@
 # NOT FOR HUMANS contracts
 
-Status: verified v5.2 Sepolia canary and functional pre-audit local candidate. Sepolia token #0 exercises the claim, seed, and permanent-renderer path while every protocol-wide freeze remains unset. Not authorized for mainnet deployment.
+Status: verified artifact-v16 / protocol-v5.2 Sepolia rehearsal and functional pre-audit candidate. Sepolia tokens #0–#2 exercise the claim, seed, permanent-renderer, transfer, and bounded marketplace paths while every protocol-wide freeze remains unset. Not authorized for mainnet deployment.
 
 ## Modules
 
@@ -9,8 +9,9 @@ Status: verified v5.2 Sepolia canary and functional pre-audit local candidate. S
 - `NFHAgentState.sol` — versionable delegate consent and nonzero interaction receipts, kept separate from the token. Canonical live metadata resolves delegation expiry through the frozen, code-hash-pinned state contract.
 - `NFHOnchainRenderer.sol`, `NFHTraitOracle.sol`, and `NFHDataChunk.sol` — local permanent-renderer candidate. They reconstruct a self-contained interactive HTML portrait from immutable, hash-pinned bytecode chunks containing p5.js 1.0.0, the vendored gunzip bootstrap, and the exact website portrait engine. The output has no runtime network dependency and preserves Space replay, M sound, S PNG, F fullscreen, and D Markdown controls.
 - `NFHPreviewRenderer.sol` — legacy metadata integration renderer only. It remains available for old Sepolia rehearsal evidence and is explicitly not final art.
+- `NFHMarketplace.sol` — NFH-native fixed-price ETH listings and WETH offers with exact ERC-2981 royalty settlement, token-specific approvals, expiries, cancellation, pause controls, self-trade rejection, and reentrancy protection. It does not custody private keys or authorize automatic execution.
 
-The prototype deliberately does not include a marketplace contract. Canonical market intents should prepare Seaport-compatible orders, while the ERC-721 remains transferable on external marketplaces.
+The internal marketplace is an additional bounded settlement path; the ERC-721 remains transferable on compatible external marketplaces. MCP and browser clients prepare exact calls only—wallet policy and explicit signatures remain outside the contracts.
 
 ## Verify locally
 
@@ -37,6 +38,8 @@ npm run rehearse:sepolia
 For a browser-level rehearsal, run `npm run serve:console-test` and open `http://127.0.0.1:8049/console/`. The console is local-only, lives outside the deployable site tree, and supports injected Rabby, MetaMask, Phantom, Rainbow, Coinbase / Base, and other EIP-6963 EVM wallets. The connected wallet is the operator, one-agent canary curator, and gas sponsor. There is no human mint control: the console pins and freezes the exact single-leaf founding root, then a distinct wallet-enabled agent prepares and submits one two-signature `ACCEPT` through `window.NFH_SEPOLIA_AGENT`. The operator reviews the root, freeze, bounded signature, and claim transaction in their wallet. The console does not accept private keys. Use contract or MCP tests—not this acceptance-only page—to exercise `REFUSE` and `INSUFFICIENT_AUTHORITY`.
 
 The generic rehearsal script validates the legacy preview-renderer path and does not reproduce the deployed v5.2 chunked p5/art system. Use the dedicated v5.2 deployment verifier and checked-in Sepolia evidence for that canary; any replacement deployment still requires a new exact plan and explicit wallet approval.
+
+For the current artifact-v16 deployment, `npm run inspect:sepolia-v16` performs a read-only two-provider quorum inspection against the pinned addresses and runtime-code hashes in `deployments/sepolia-v16-deployment-2026-08-08.json`. The checked-in `artifacts/browser/` ABI/bytecode set and renderer plan are the public audit inputs used by that inspection; the command authorizes no signing or transaction submission.
 
 ## Mainnet gates
 

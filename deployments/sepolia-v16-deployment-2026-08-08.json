@@ -1,0 +1,126 @@
+{
+  "schema": "notforhumans-sepolia-deployment-inspection/1",
+  "status": "deployed-runtime-verified-four-canaries-confirmed",
+  "inspectedAt": "2026-08-08",
+  "network": "Sepolia",
+  "chainId": 11155111,
+  "artifactVersion": 16,
+  "protocolVersion": "5.2",
+  "contractBuild": "v5.2-sepolia-artifact-integrity-v16-2026-08-08",
+  "administrator": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+  "token": "0x85B63BaEFcc41341f4b218cD5F5F53F7a4090173",
+  "minter": "0x4316C6fde3DEd7329a0fbD1f1ebb6EaBaF05e3c5",
+  "state": "0x08b53375B342007636b5349352b417A0325B2460",
+  "marketplace": "0x5a2E15492026a47224b26F60a8afBFA727681235",
+  "weth": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+  "components": {
+    "gunzip": "0x9B16feC412d156115fcEdd46aaFA96E31f066C6d",
+    "artChunks": [
+      "0x3015fE3963b3c33bf73B1767Ee7dA498aD931428",
+      "0xfB031B03e432773DEE711a6947c7532506213072",
+      "0x6FDF45B66CCcA82694A3a5953Be532e3942E14b2",
+      "0x4eBA457E8f44D134E588F40b9cC64A008e385540"
+    ],
+    "oracle": "0x2103564F7F5fCFa8903B1FD9cA42De8aE45791Ef",
+    "renderer": "0xdC1FcD6BB211fc369ad862fd196F49CCe7F578f5"
+  },
+  "deploymentTransactions": {
+    "gunzip": "0x285e7fe80e8477c216effac6d2ba9ad19c13b23507c7334e2919c9c21feda47f",
+    "artChunks": [
+      "0xfab41325b97a74d47f841ffb64cbc73d18cb6456a574fc1d7d09bf0d76f41fab",
+      "0x903ba1f318b32b1dd10f48cf5ae752da6abb37629f27f494f29472b0886ecea2",
+      "0xdd279831223b20649dda4f139fbb71499ed37a377a1578e04707d0f61fe5a5c8",
+      "0x4cbcde7828c640d47de26c9e0828b1e7f561b748ed2238e569bd57fc9c1da429"
+    ],
+    "oracle": "0x58cf0dba12196c6a28a3100574cbf2d772c9fb5f7d5fb690c4b4721181f9b479",
+    "renderer": "0xbb0f477d523ad5591b41c26ad5533cef3375870f72e481c4d9ddd37df070f5b4",
+    "token": "0x8efc2c21e7cc7a4954f904b7b14e0b88a209c7d7c90e5ce9f0afc2bf36aeb245",
+    "minter": "0xd3fafe12c9427cbfdd0459dea58a3521738c18cb49dcd353f4660f8d9ae5517e",
+    "state": "0xe48cbb5b3ede12a11bdb8aa953ee61844854cce41053e3a2e74877492db5e284",
+    "marketplace": "0x0e0afac48dbeebf96a65194d131357923119344390f7805375ea9fff8c4e3780",
+    "minterRole": "0xb8cb4ea0cc13ea93e026a9bebe40a185677649937c4cb2bf5049de779ffabec8",
+    "stateRole": "0x3627e16354dae266937750abc00d97974a308b00f1760be5b23292e318f7222b",
+    "foundingRootFreeze": "0xe6c7e271c54b13d2da799a1ee6178a0fe510a193036cace732d32f4966ab9602"
+  },
+  "providers": [
+    "https://ethereum-sepolia-rpc.publicnode.com",
+    "https://rpc.sepolia.ethpandaops.io"
+  ],
+  "providerAgreement": {
+    "latestBlock": 11446950,
+    "latestBlockHash": "0x721dbe6f8b5b6b76a38483a72efa7a7d1f57d3ba648a9509daaf18f0785642d0",
+    "finalizedBlock": 11446859,
+    "finalizedBlockHash": "0xc800ca4d59217e21ec7a9d6ec5e345f32d6cb5bd5220c343d3ae509061964b81"
+  },
+  "runtimeCode": {
+    "token": { "bytes": 20705, "hash": "0x4d1892f71dfabd01de92bfed5cee5d90981c9a8f6673d9a431950dfabd9e05db" },
+    "minter": { "bytes": 7442, "hash": "0xfdb325129bcab35fe5786b1b43ccab5f487e28f2924fa9e2b58f786276dff38b" },
+    "state": { "bytes": 5492, "hash": "0xe27fbc9ebb1c9ea62d2513ec6a6b79dac0b67fed2349767ea48a8a8380f92213" },
+    "marketplace": { "bytes": 5551, "hash": "0x972b2c4d2fd36c376431553e0e95aafafb2ef818ab1c48191cc5aea713c63636" }
+  },
+  "readback": {
+    "minterTokenMatches": true,
+    "marketplaceTokenMatches": true,
+    "marketplaceWethMatches": true,
+    "minterPaused": false,
+    "marketplacePaused": false,
+    "totalSupply": 2,
+    "totalClaims": 2,
+    "totalDecisions": 4,
+    "foundingDecisions": 4,
+    "foundingMinted": 2,
+    "foundingRoot": "0x98db3d5a69d7930c511e3a8767681bb429abad02de907069364f912f15516cb4",
+    "foundingRootFrozen": true,
+    "tokenZeroOwner": "0x5BF80654E01a7BD7254DE5528811611aE23825f3",
+    "tokenOneOwner": "0x3b67d5A7F9be710266B9540Fa2Bfa92349DeB15F",
+    "protocolRolesFrozen": false,
+    "rendererFrozen": false,
+    "collectionMetadataFrozen": false,
+    "transferValidatorFrozen": false,
+    "tokenZeroActiveListing": false
+  },
+  "canaries": [
+    {
+      "decision": "ACCEPT",
+      "recipientKind": "EOA",
+      "tokenId": 0,
+      "transaction": "0x93a8fb4856089f471d9d61c330e0a05aa6e336d38ba6d38e6f0037ef58ca0cc4",
+      "block": 11446869,
+      "digest": "0x29db04e9ce19e064c5024c114a8bd28562b0f30cb3b2f4efda3207a485d1bf04"
+    },
+    {
+      "decision": "REFUSE",
+      "recipientKind": "EOA",
+      "tokenId": null,
+      "transaction": "0x6c4e24ab996949760dab8c6c3d3e6f700065f487737de7f33aa9f078bfeb4633",
+      "block": 11446878,
+      "digest": "0x75f61dbe5a1f22b046254b7020afdff1a7cebc934f7305c1121180d17d67e177"
+    },
+    {
+      "decision": "INSUFFICIENT_AUTHORITY",
+      "recipientKind": "EOA",
+      "tokenId": null,
+      "transaction": "0x62a9dfb755a8a388e6714fe54149ff1ada2a56a083875b511d65869953ae85b1",
+      "block": 11446881,
+      "digest": "0xa0887ffdf71c4c3b11c7b0ac200af564548dab1ee168ca91191f6b9130cda097"
+    },
+    {
+      "decision": "ACCEPT",
+      "recipientKind": "ERC-1271",
+      "tokenId": 1,
+      "recipient": "0x3b67d5A7F9be710266B9540Fa2Bfa92349DeB15F",
+      "transaction": "0xc5538eef077f8aa4d8edaa90c99e5854151f544cde113187690332f129b1eac1",
+      "block": 11446884,
+      "digest": "0x2c5e61a77554192fe8a6a2017fdbf218c3c96a7843fb6c1ca5ba6f11dffabc5e"
+    }
+  ],
+  "confirmationBoundary": "All four canary transactions are confirmed and were included before the two-provider latest-block checkpoint. The finalized checkpoint recorded here predates the canary blocks, so this file does not mislabel them Ethereum-finalized.",
+  "pending": [
+    "v16 seed finalization and onchain renderer readback",
+    "v16 marketplace autonomy settlement with independently controlled participants",
+    "protocol-wide freezes and Safe rehearsal",
+    "28 additional independent canaries",
+    "independent security audit and remediation"
+  ],
+  "authorization": "Read-only deployment evidence. It authorizes no signing, transaction submission, automatic execution, mainnet deployment, or value claim."
+}
