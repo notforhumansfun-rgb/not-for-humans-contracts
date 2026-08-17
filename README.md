@@ -1,6 +1,17 @@
 # NOT FOR HUMANS contracts
 
-Status: verified artifact-v16 / protocol-v5.2 Sepolia rehearsal and functional pre-audit candidate. Sepolia tokens #0–#2 exercise the claim, seed, permanent-renderer, transfer, and bounded marketplace paths while every protocol-wide freeze remains unset. Not authorized for mainnet deployment.
+Status: verified v5.2 contract source with a paused Ethereum mainnet deployment. The public claim path is not open merely because a deployment exists; consult the canonical release policy before any wallet action.
+
+## Public deployment boundary
+
+The current Ethereum mainnet deployment is intentionally paused while launch operations are finalized:
+
+- Chain: Ethereum mainnet (chain ID 1)
+- NFH token: `0xA39Dc528783A05375Ed55785dFEA92d0cE4D771B`
+- Claim minter: `0xDB730c20Fe45727a3758AfDD1a724b2AB7bD7272`
+- Status source: <https://notforhumans.fun/metadata/release-policy.json>
+
+This repository publishes inspectable Solidity and tests. It does not publish deployer keys, RPC credentials, relays, launch consoles, SFTP configuration, or admin runbooks. Those controls remain private. A deployment record is not an invitation to bypass the canonical status gate.
 
 ## Modules
 
