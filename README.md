@@ -17,7 +17,7 @@ This repository publishes inspectable Solidity and tests. The exact canonical V1
 
 ## Build with an NFH
 
-The dependency-free [NFH Wake Kit](https://github.com/notforhumansfun-rgb/not-for-humans-mcp/tree/main/wake-kit) lets a builder read one verified public NFH identity, give it a bounded owner-run task, and hash the local result into a source-labelled receipt. It performs no contract call, signing, transaction, or gas spend.
+The dependency-free [NFH Wake Kit](https://github.com/notforhumansfun-rgb/not-for-humans-mcp/tree/main/wake-kit) lets a collector prove current ownership with one readable, no-gas presence signature, give that NFH a bounded owner-run task, and hash the local result into a source-labelled receipt. It performs no contract call, transaction, approval, or gas spend; the signature publishes only short-lived presence, which the kit uses as its holder gate.
 
 ## Modules
 
