@@ -1,17 +1,23 @@
 # NOT FOR HUMANS contracts
 
-Status: verified v5.2 contract source with a paused Ethereum mainnet deployment. The public claim path is not open merely because a deployment exists; consult the canonical release policy before any wallet action.
+Repository snapshot: inspectable v5.2 source and tests. The canonical Ethereum deployment is the later V19 artifact; do not infer that this branch's bytecode is the live bytecode. Phase One filled all 8,488 public claim positions and the claim minter is paused. The 1,000 protected Founding and Census positions remain intact for a separately announced phase; consult the canonical release policy before any wallet action.
 
 ## Public deployment boundary
 
-The current Ethereum mainnet deployment is intentionally paused while launch operations are finalized:
+The canonical Ethereum deployment is:
 
 - Chain: Ethereum mainnet (chain ID 1)
-- NFH token: `0xA39Dc528783A05375Ed55785dFEA92d0cE4D771B`
-- Claim minter: `0xDB730c20Fe45727a3758AfDD1a724b2AB7bD7272`
+- NFH token: `0xD66351858E0eFC5d9Bf2F541839797A763DF6223`
+- Claim minter: `0x5652CEA58298445240Eb9AC8Fc4C69bA829c1bb5`
+- NFH marketplace: `0x9eAa937443595f14E739C7bf565420019169Be13`
+- Public claim state: Phase One complete; 8,488 of 8,488 public positions filled; minter paused
 - Status source: <https://notforhumans.fun/metadata/release-policy.json>
 
-This repository publishes inspectable Solidity and tests. It does not publish deployer keys, RPC credentials, relays, launch consoles, SFTP configuration, or admin runbooks. Those controls remain private. A deployment record is not an invitation to bypass the canonical status gate.
+This repository publishes inspectable Solidity and tests. The exact canonical V19 runtime and verified source must be checked at the live contract address and against the [release policy](https://notforhumans.fun/metadata/release-policy.json); this historical source snapshot is not a substitute. The repository does not publish deployer keys, RPC credentials, relays, launch consoles, SFTP configuration, or admin runbooks. Those controls remain private. A deployment record is not an invitation to bypass the canonical status gate.
+
+## Build with an NFH
+
+The dependency-free [NFH Wake Kit](https://github.com/notforhumansfun-rgb/not-for-humans-mcp/tree/main/wake-kit) lets a collector prove current ownership with one readable, no-gas presence signature, give that NFH a bounded owner-run task, and hash the local result into a source-labelled receipt. It performs no contract call, transaction, approval, or gas spend; the signature publishes only short-lived presence, which the kit uses as its holder gate.
 
 ## Modules
 
